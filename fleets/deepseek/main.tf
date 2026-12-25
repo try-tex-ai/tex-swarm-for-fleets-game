@@ -54,6 +54,6 @@ module "fleets" {
   # The cheap models take several times the tokens Claude does. No agent should
   # run out in the middle of a job: what stops them is money.
   least_tokens_per_session = 100000000
-  github_app               = { client_id = "CLIENT-ID", installation_id = "INSTALLATION-ID" }
+  github_app               = { client_id = "Iv23liqUlB8KQmCzK5d7", installation_id = "196252796" } # Tex Fleets
   notify_email             = var.notify_email
 }
