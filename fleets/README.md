@@ -48,6 +48,7 @@ differs. `claude/` is the first build and sets nothing. `deepseek/` is the secon
 | `look` | the look picked for round 4. Until then it is `null`, and the instructions leave round 4 out |
 | `github_app` | the app its own GitHub tool acts as |
 | `most_dollars_a_day` | the most any one agent may spend in a day |
+| `least_tokens_per_session` | raises every agent's limit on tokens to this, so that money stops a build and tokens do not |
 
 Its `knowledge/` holds blank first pages. For another build, copy `deepseek/`,
 name the folder after the build, and change `build` and `models`.

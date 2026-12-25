@@ -51,6 +51,9 @@ module "fleets" {
   models             = { all = "openrouter/deepseek/deepseek-v4.1-flash-1214" }
   look               = null # until its own is picked, before round 4
   most_dollars_a_day = 11
-  github_app         = { client_id = "CLIENT-ID", installation_id = "INSTALLATION-ID" }
-  notify_email       = var.notify_email
+  # The cheap models take several times the tokens Claude does. No agent should
+  # run out in the middle of a job: what stops them is money.
+  least_tokens_per_session = 100000000
+  github_app               = { client_id = "CLIENT-ID", installation_id = "INSTALLATION-ID" }
+  notify_email             = var.notify_email
 }

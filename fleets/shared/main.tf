@@ -41,6 +41,12 @@ variable "most_dollars_a_day" {
   default     = 1000
 }
 
+variable "least_tokens_per_session" {
+  description = "Gives every agent at least this many tokens a session, where its own limit below is lower. Money is then what stops a build: `go BUILD watch`."
+  type        = number
+  default     = 0
+}
+
 variable "github_app" {
   description = "The GitHub App the build's own tool acts as: its Client ID and its installation's number. Without it the agents use fleets-github, which was made on the Tools page."
   type        = object({ client_id = string, installation_id = string })
@@ -215,13 +221,16 @@ resource "tex_tool" "github" {
 module "swarm" {
   source = "../../swarm"
 
-  folder       = path.module
-  knowledge    = "${path.root}/knowledge"
-  game         = "Fleets"
-  repo         = local.repo
-  url          = "https://try-tex-ai.github.io/${local.name}/"
-  prefix       = local.prefix
-  agents       = { for name, a in local.agents : name => merge(a, { dollars = min(a.dollars, var.most_dollars_a_day) }) }
+  folder    = path.module
+  knowledge = "${path.root}/knowledge"
+  game      = "Fleets"
+  repo      = local.repo
+  url       = "https://try-tex-ai.github.io/${local.name}/"
+  prefix    = local.prefix
+  agents = { for name, a in local.agents : name => merge(a, {
+    dollars = min(a.dollars, var.most_dollars_a_day)
+    tokens  = max(a.tokens, var.least_tokens_per_session)
+  }) }
   models       = var.models
   words        = { look = var.look, build = var.build }
   notify_email = var.notify_email
@@ -235,6 +244,15 @@ module "swarm" {
     for it, open it or read anything about it. If any agent does, the whole round is
     thrown away.
     Work only in ${local.repo}, from its BRIEF.md.
+
+    ## Push early and often
+
+    You can be stopped at any moment, and what is not pushed is then lost. So if
+    you write code, commit and push to your branch as soon as anything works, and
+    open a draft pull request then. Push again after each piece that works, and
+    before anything long. A push to a draft may still fail `npm test`. When it
+    passes and you are done, run `gh pr ready <number>`, then ask for the review.
+    When you take up work again, look first for your branch on GitHub.
   EOT
 
   knowledge_base = {
