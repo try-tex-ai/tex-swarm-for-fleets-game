@@ -50,9 +50,9 @@ nothing to do until a report comes; never sit and wait.
 - `engine-coder`: the rules, the first drawing, what pushes back, the
   tests, `GUIDE.md`, and anything that more than one piece needs.
 - `graphics-coder`: how one part looks, once it works.
-- `piece-coder-haiku` and `piece-coder-luna`: one small piece each that stands
-  alone. They cost a fraction of the others, so give them whatever `GUIDE.md`
-  shows how to do.
+- `piece-coder-1` and `piece-coder-2`: one small piece each that stands alone.
+  They do the same job, so share it between them. Give them whatever `GUIDE.md`
+  shows how to do, and keep the other coders for what it does not.
 
 The coder sees nothing but your text, so each task says:
 

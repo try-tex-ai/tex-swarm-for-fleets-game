@@ -42,6 +42,8 @@ path. Open the paths with your image tool: Read in Claude Code,
 
 - `before/` is main, `after/` is the change merged into main.
 - "the same as main" means identical, so there is no need to open it.
+- Open what you need and no more. Each picture is sent again at every later step,
+  and a model's host may refuse a conversation that holds too many.
 - Look for what tests miss: overlaps, unreadable text, things off the screen,
   an empty screen.
 - `.github/look.sh main` gets main's own. Look at them before a release.

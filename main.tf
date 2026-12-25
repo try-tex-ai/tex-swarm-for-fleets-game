@@ -3,14 +3,14 @@ locals {
   repo_name = split("/", var.repo)[1]
   url       = coalesce(var.url, "https://${local.owner}.github.io/${local.repo_name}/")
 
-  # The agents. swarm/variables.tf says what each setting does, and
-  # docs/costs.md what we ran and what it cost. Only the Captain listens to
+  # The agents. swarm/variables.tf says what each setting does. To change a
+  # model, set `models` in terraform.tfvars instead of editing this. Only the Captain listens to
   # people, so there is one place to talk.
   agents = {
     captain = {
       file    = "captain.md"
       model   = "claude-opus-5-6"
-      senders = ["member", "agent:engine-coder", "agent:graphics-coder", "agent:art-director", "agent:piece-coder-haiku", "agent:piece-coder-luna"]
+      senders = ["member", "agent:engine-coder", "agent:graphics-coder", "agent:art-director", "agent:piece-coder-1", "agent:piece-coder-2"]
       at_once = 1
       dollars = 4
       tokens  = 5000000
@@ -19,7 +19,7 @@ locals {
     engine-coder = {
       file    = "engine-coder.md"
       model   = "claude-opus-5-6"
-      senders = ["agent:captain", "agent:graphics-coder", "agent:piece-coder-haiku", "agent:piece-coder-luna", "agent:art-director", "agent:reviewer"]
+      senders = ["agent:captain", "agent:graphics-coder", "agent:piece-coder-1", "agent:piece-coder-2", "agent:art-director", "agent:reviewer"]
       at_once = 1
       dollars = 8
       tokens  = 10000000
@@ -34,7 +34,7 @@ locals {
       tokens  = 10000000
       turns   = 150
     }
-    piece-coder-haiku = {
+    piece-coder-1 = {
       file    = "piece-coder.md"
       model   = "claude-haiku-5-5"
       senders = ["agent:captain", "agent:engine-coder", "agent:art-director", "agent:reviewer"]
@@ -43,7 +43,7 @@ locals {
       tokens  = 10000000
       turns   = 100
     }
-    piece-coder-luna = {
+    piece-coder-2 = {
       file    = "piece-coder.md"
       model   = "gpt-6-luna"
       senders = ["agent:captain", "agent:engine-coder", "agent:art-director", "agent:reviewer"]
@@ -56,7 +56,7 @@ locals {
     art-director = {
       file       = "art-director.md"
       model      = "claude-opus-5-6"
-      senders    = ["agent:captain", "agent:engine-coder", "agent:graphics-coder", "agent:piece-coder-haiku", "agent:piece-coder-luna"]
+      senders    = ["agent:captain", "agent:engine-coder", "agent:graphics-coder", "agent:piece-coder-1", "agent:piece-coder-2"]
       at_once    = 2
       dollars    = 4
       tokens     = 4000000
@@ -69,7 +69,7 @@ locals {
     reviewer = {
       file       = "reviewer.md"
       model      = "claude-sonnet-5-6"
-      senders    = ["agent:engine-coder", "agent:graphics-coder", "agent:piece-coder-haiku", "agent:piece-coder-luna"]
+      senders    = ["agent:engine-coder", "agent:graphics-coder", "agent:piece-coder-1", "agent:piece-coder-2"]
       at_once    = 1
       dollars    = 6
       tokens     = 4000000
@@ -82,7 +82,7 @@ locals {
 # git and gh, acting as your GitHub App. Tex keeps the App's private key in
 # your org's vault and adds a token, good for an hour and for this one
 # repository, to the agents' requests outside their sandboxes. You paste the
-# key on the tool's page in Tex (docs/setup.md, step 5), so Terraform never
+# key on the tool's page in Tex (docs/setup.md, step 6), so Terraform never
 # holds it.
 resource "tex_tool" "github" {
   name = "game-github"
@@ -119,6 +119,7 @@ module "swarm" {
   repo         = var.repo
   url          = local.url
   agents       = local.agents
+  models       = var.models
   github_tool  = tex_tool.github.name
   notify_email = var.notify_email
 

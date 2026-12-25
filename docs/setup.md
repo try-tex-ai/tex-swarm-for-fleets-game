@@ -1,6 +1,6 @@
 # Setting it up
 
-About an hour, most of it on GitHub. Nothing is spent before step 6.
+About an hour, most of it on GitHub. Nothing is spent before step 7.
 
 ## 1. A Tex org and its credit
 
@@ -8,16 +8,17 @@ About an hour, most of it on GitHub. Nothing is spent before step 6.
    Use one that runs nothing else: the org's credit is the swarm's only hard
    limit, and at zero every agent in the org stops.
 2. In **Settings, Billing**, check that auto refill is off, and top up what
-   you are willing to lose. Plan on $15 to $20 for a first round. Ours cost
-   $11.34 with fewer agents, and [costs.md](costs.md) has the rest.
+   you are willing to lose. Start small: you can add more at any time, and the
+   swarm goes on from where it stopped. [costs.md](costs.md) says what drives
+   the cost.
 
-The free plan runs 5 sessions at once and the $20 plan 10. The swarm can ask for
-15, and what is over waits its turn.
+The free plan runs 5 sessions at once and the Squadron plan 10. The swarm can ask
+for 15, and what is over waits its turn.
 
-Leave **Settings, Model keys** empty and the agents run on Tex's keys, paid
-from that credit. If you add your own Anthropic or OpenAI key, that provider
-bills you, and **the org's credit no longer caps what you spend on its
-models**. Set a limit with the provider first.
+Leave **Settings, Model keys** empty and Claude and GPT models run on Tex's
+keys, paid from that credit. With a key of your own, that provider bills you, and
+**the org's credit no longer caps what you spend on its models**. Set a limit
+with the provider first.
 
 ## 2. The game's repository
 
@@ -92,7 +93,50 @@ Create it, and note the **Client ID**. Under **Private keys**, press
 your account, **Only select repositories**, the game's repository alone. The
 page you land on ends in `/installations/<id>`: note that number too.
 
-## 4. The agents
+## 4. The models
+
+Skip this to use the defaults, which are in `main.tf`. To change them, set `models`
+in `terraform.tfvars` once step 5 has you make it:
+
+```hcl
+models = { all = "openrouter/z-ai/glm-5.4" }
+```
+
+That is the whole swarm on one model. Or name agents, and a name wins over `all`:
+
+```hcl
+models = {
+  all           = "openrouter/minimax/minimax-m4"
+  captain       = "claude-opus-5-6"
+  piece-coder-1 = "gpt-6-luna"
+}
+```
+
+| Models | Written as | Whose key |
+|---|---|---|
+| Claude | `claude-opus-5-6` | Tex's, or your Anthropic key |
+| GPT | `gpt-6-luna` | Tex's, or your OpenAI key |
+| Any on [OpenRouter](https://openrouter.ai/models) | `openrouter/<maker>/<model>` | your own OpenRouter key |
+
+- **OpenRouter needs your own key.** Make one at OpenRouter with a credit limit on it,
+  and save it in Tex under **Settings, Model keys** before you apply.
+- **Pick a model that uses tools and takes pictures as input.** Every
+  agent uses tools and looks at pictures of the game. OpenRouter's page for a
+  model says what it takes.
+- **Some models may keep your data.** Tex refuses those until an admin allows them, on
+  the same page.
+- **The curator stays on its own model.** `all` does not change it, and it takes
+  only a Claude or GPT model: `curator = "gpt-6-luna"`. So a swarm on OpenRouter
+  still uses a little of Tex's credit for it, and for the minutes agents run.
+
+Tex runs Claude on Claude Code and every other model on Codex. The instructions work on
+both.
+
+**To switch later,** change `models` and `terraform apply`. Do it between rounds: a session
+that began on Claude cannot go on with another maker's model, or the other way
+round.
+
+## 5. The agents
 
 In Tex, open **Settings, API tokens** and make a token. Then, in this folder:
 
@@ -114,14 +158,14 @@ terraform apply
 Nothing runs yet. Keep `terraform.tfstate`: it is what lets a later apply
 change or remove these agents.
 
-## 5. The App's key
+## 6. The App's key
 
 In Tex, open **Tools, game-github**. Paste the whole `.pem` file under
 **Private key** and save. Then delete the download: a lost key is replaced by
 generating another. Tex keeps the key in your org's vault, and no agent's
 sandbox ever holds it.
 
-## 6. A test
+## 7. A test
 
 This uses a little credit, and shows whether GitHub is set up right. Open
 `captain` in Tex and send:
@@ -139,7 +183,7 @@ instead, the test says nothing: ask again. There are no pictures yet,
 and that is right too. On GitHub, the pull request and its merge should show
 your app's name with `[bot]` after it.
 
-## 7. Round 1
+## 8. Round 1
 
 Start a new session with `captain`:
 

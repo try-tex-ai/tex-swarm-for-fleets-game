@@ -43,3 +43,9 @@ variable "notify_email" {
   type        = list(string)
   default     = []
 }
+
+variable "models" {
+  description = "Models to use in place of the ones in main.tf: `all` for every agent, an agent's name for that one alone, which wins over `all`, and `curator` for the knowledge base's curator, which `all` leaves as it is."
+  type        = map(string)
+  default     = {}
+}

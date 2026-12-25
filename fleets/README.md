@@ -4,22 +4,26 @@ The setup we run to build [Fleets](https://github.com/try-tex-ai/fleets): the
 agents, exactly what each one is told, and their limits.
 
 **To run a swarm of your own, use [the folder above](..), not this one.** These
-instructions are about our game, and its fourth round most of all. The limits
-are far higher than you should start with ([docs/costs.md](../docs/costs.md)).
+instructions are about our game, and its fourth round most of all. The limits in
+`main.tf` are set high so that none holds up the work, and they let the swarm
+spend a great deal in a day: do not start with them
+([docs/costs.md](../docs/costs.md)).
 
-| Agent | In the folder above | Model | Takes work or messages from | At once | Dollars a day | Tokens a session | Steps a turn |
-|---|---|---|---|---:|---:|---:|---:|
-| `captain` | `captain` | Opus 5.6 | people, every coder, `art-director` | 1 | 50 | 50 million | 500 |
-| `engine-coder` | `engine-coder` | Opus 5.6 | `captain`, the other coders, `art-director`, `reviewer` | 1 | 100 | 50 million | 600 |
-| `graphics-coder` | `graphics-coder` | Opus 5.6 | `captain`, `engine-coder`, `art-director`, `reviewer` | 3 | 100 | 50 million | 600 |
-| `art-director` | `art-director` | Opus 5.6 | `captain`, `engine-coder`, `graphics-coder` | 3 | 50 | 25 million | 300 |
-| `reviewer` | `reviewer` | Sonnet 5.6 | every coder | 1 | 50 | 25 million | 300 |
-| `ship-coder-haiku` | `piece-coder-haiku` | Haiku 5.5 | `captain`, `engine-coder`, `reviewer` | 4 | 20 | 25 million | 300 |
-| `ship-coder-luna` | `piece-coder-luna` | GPT-6 Luna | `captain`, `engine-coder`, `reviewer` | 4 | 20 | 25 million | 300 |
-| `reviewer-luna` | left out | GPT-6 Luna | `captain` | 2 | 20 | 25 million | 300 |
+| Agent | In the folder above | Takes work or messages from |
+|---|---|---|
+| `captain` | `captain` | people, every coder, `art-director` |
+| `engine-coder` | `engine-coder` | `captain`, the other coders, `art-director`, `reviewer` |
+| `graphics-coder` | `graphics-coder` | `captain`, `engine-coder`, `art-director`, `reviewer` |
+| `art-director` | `art-director` | `captain`, `engine-coder`, `graphics-coder` |
+| `reviewer` | `reviewer` | every coder |
+| `ship-coder-haiku` | `piece-coder-1` | `captain`, `engine-coder`, `reviewer` |
+| `ship-coder-luna` | `piece-coder-2` | `captain`, `engine-coder`, `reviewer` |
+| `reviewer-luna` | left out | `captain` |
 
-**The limits are far above what the work costs,** so that none holds it up.
-`reviewer-luna` gave second opinions in the early rounds, and gets no work now.
+`main.tf` has each one's model and limits, and `models` in `terraform.tfvars`
+changes a model, as in the folder above. The two ship coders are named after the
+models they started on. `reviewer-luna` gave second opinions in the early rounds, and
+gets no work now.
 
 **The agents watch the game move,** in a browser they fetch into
 their sandbox, which is why `main.tf` lets some of them reach
@@ -33,8 +37,8 @@ date in Tex, and an apply leaves its pages alone.
 
 ## Applying it
 
-This works only for us, as it needs our org's token. The one setting not here
-is whom Tex emails, in `terraform.tfvars`, which git ignores. The state is kept
+This works only for us, as it needs our org's token. Whom Tex emails is in
+`terraform.tfvars`, which git ignores. The state is kept
 outside the checkout:
 
 ```sh

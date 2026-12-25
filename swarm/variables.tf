@@ -23,6 +23,7 @@ variable "agents" {
     The agents, by name.
 
     file: its instructions, in the folder's agents/.
+    model: what it runs on when var.models does not say.
     senders: who may give it work, or write to it. An agent hears back from
     another only when its own list names that one, so each list holds who gives
     it work and who reports to it.
@@ -31,8 +32,9 @@ variable "agents" {
     task waits. It is checked before a task starts: a running session goes on
     past it, until its own tokens run out.
     tokens: what one session may use. Cached tokens count too.
-    turns: both how many steps one turn takes and how many messages a session
-    takes.
+    turns: both how many steps one turn takes on Claude Code and how many
+    messages a session takes. Codex, which runs every model but Claude, has no
+    limit on steps.
     egress: hosts its sandbox may reach besides GitHub.
     gives_work: false for one that only judges. The coders hear from it, so it
     could give them work; Tex then refuses the call, and its answer goes back
@@ -49,6 +51,21 @@ variable "agents" {
     egress     = optional(list(string), [])
     gives_work = optional(bool, true)
   }))
+}
+
+variable "models" {
+  description = "Models to use in place of the ones above: by an agent's name, `all` for every agent not named, and `curator` for the knowledge base's."
+  type        = map(string)
+  default     = {}
+
+  validation {
+    condition     = length(setsubtract(keys(var.models), concat(["all", "curator"], keys(var.agents)))) == 0
+    error_message = "models takes all, curator and the agents' names: ${join(", ", keys(var.agents))}."
+  }
+  validation {
+    condition     = !startswith(lower(lookup(var.models, "curator", "")), "openrouter/")
+    error_message = "The curator runs on Anthropic's or OpenAI's models only, such as claude-haiku-5-5 or gpt-6-luna, not through OpenRouter."
+  }
 }
 
 variable "knowledge_base" {

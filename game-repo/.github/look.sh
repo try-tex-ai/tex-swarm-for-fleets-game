@@ -35,7 +35,7 @@ done
 
 out=$(mktemp -d)
 git archive refs/pictures "$folder" | tar -x -C "$out"
-echo "Pictures of ${want:0:8}:"
+echo "Pictures of ${want:0:8}. Open each with your image tool: Read in Claude Code, view_image in Codex."
 found=$(cd "$out/$folder" && find . -name '*.png' | sort | sed 's|^\./||')
 [ -n "$found" ] || { echo "none: no scene drew, or there are none yet"; exit 0; }
 while read -r p; do

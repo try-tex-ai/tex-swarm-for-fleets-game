@@ -23,6 +23,12 @@ variable "notify_email" {
   type        = list(string)
 }
 
+variable "models" {
+  description = "Models to use in place of the ones in main.tf: `all` for every agent, an agent's name for that one alone, which wins over `all`, and `curator` for the knowledge base's curator, which `all` leaves as it is."
+  type        = map(string)
+  default     = {}
+}
+
 locals {
   # What watches the game move (.github/eyes in its repository) fetches a
   # browser from Debian, whose packages apt checks the signatures of.
@@ -128,6 +134,7 @@ module "swarm" {
   repo         = "try-tex-ai/fleets"
   url          = "https://try-tex-ai.github.io/fleets/"
   agents       = local.agents
+  models       = var.models
   notify_email = var.notify_email
 
   # Made on the Tools page, before Terraform could make one on a GitHub App.

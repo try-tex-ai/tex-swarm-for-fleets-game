@@ -19,7 +19,7 @@ resource "tex_knowledge_base" "game" {
   guidance    = file("${var.folder}/knowledge-base-guidance.md")
 
   curator {
-    model          = "claude-haiku-5-5"
+    model          = lookup(var.models, "curator", "claude-haiku-5-5")
     tokens_per_day = var.knowledge_base.tokens_per_day
   }
 
@@ -32,7 +32,7 @@ resource "tex_agent" "swarm" {
   for_each = var.agents
 
   name           = each.key
-  model          = each.value.model
+  model          = lookup(var.models, each.key, lookup(var.models, "all", each.value.model))
   knowledge_base = tex_knowledge_base.game.name
 
   instructions = templatefile("${var.folder}/agents/${each.value.file}", {
