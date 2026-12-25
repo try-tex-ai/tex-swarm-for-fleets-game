@@ -13,7 +13,7 @@ terraform {
 }
 
 variable "build" {
-  description = "What a second build is called, such as deepseek. Its agents, knowledge base, tool, repository and address are then deepseek-captain, fleets-deepseek and so on. claude is the first build, which has the plain names."
+  description = "What a second build is called, such as deepseek. Its agents, knowledge base and tool are then deepseek-captain, fleets-deepseek and so on. claude is the first build, whose agents, knowledge base and tool have the plain names. Every build's repository and address carry its name: fleets-claude, fleets-deepseek."
   type        = string
   default     = "claude"
 
@@ -68,10 +68,12 @@ variable "notify_email" {
 }
 
 locals {
-  # Everything a second build is called comes from its one name.
-  prefix = var.build == "claude" ? "" : "${var.build}-"
-  name   = var.build == "claude" ? "fleets" : "fleets-${var.build}"
-  repo   = "try-tex-ai/${local.name}"
+  # Everything a build is called comes from its one name. The first build's
+  # agents, knowledge base and tool have none in theirs. Its repository does.
+  prefix    = var.build == "claude" ? "" : "${var.build}-"
+  name      = var.build == "claude" ? "fleets" : "fleets-${var.build}"
+  repo_name = "fleets-${var.build}"
+  repo      = "try-tex-ai/${local.repo_name}"
 
   # What watches the game move (.github/eyes in its repository) fetches a
   # browser from Debian, whose packages apt checks the signatures of.
@@ -214,7 +216,7 @@ resource "tex_tool" "github" {
     kind      = "github-app"
     client_id = var.github_app.client_id
     token_url = "https://api.github.com/app/installations/${var.github_app.installation_id}/access_tokens"
-    scopes    = [local.name]
+    scopes    = [local.repo_name]
   }
 }
 
@@ -225,7 +227,7 @@ module "swarm" {
   knowledge = "${path.root}/knowledge"
   game      = "Fleets"
   repo      = local.repo
-  url       = "https://try-tex-ai.github.io/${local.name}/"
+  url       = "https://try-tex-ai.github.io/${local.repo_name}/"
   prefix    = local.prefix
   agents = { for name, a in local.agents : name => merge(a, {
     dollars = min(a.dollars, var.most_dollars_a_day)

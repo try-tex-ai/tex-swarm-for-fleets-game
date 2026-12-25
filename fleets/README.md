@@ -1,6 +1,6 @@
 # The swarm that builds Fleets
 
-The setup we run to build [Fleets](https://github.com/try-tex-ai/fleets): the
+The setup we run to build [Fleets](https://github.com/try-tex-ai/fleets-claude): the
 agents, exactly what each one is told, and their limits.
 
 **To run a swarm of your own, use [the folder above](..), not this one.** These
@@ -28,7 +28,7 @@ gets no work now.
 **The agents watch the game move,** in a browser they fetch into
 their sandbox, which is why `shared/main.tf` lets some of them reach
 `deb.debian.org`. The tool is
-[`.github/eyes`](https://github.com/try-tex-ai/fleets/tree/25b5e49/.github/eyes)
+[`.github/eyes`](https://github.com/try-tex-ai/fleets-claude/tree/25b5e49/.github/eyes)
 in the game's repository. `../game-repo` leaves it out, as parts of it know
 Fleets' own map, so the agents in the folder above judge still pictures.
 
@@ -43,7 +43,7 @@ differs. `claude/` is the first build and sets nothing. `deepseek/` is the secon
 
 | Setting | What it does |
 |---|---|
-| `build` | goes before every agent's name, and after `fleets-` in the names of the knowledge base, the tool and the repository |
+| `build` | goes before every agent's name, and after `fleets-` in the names of the knowledge base, the tool and the repository. The first build's agents, knowledge base (`fleets`) and tool (`fleets-github`) go without it; its repository is `fleets-claude` |
 | `models` | what the agents run on |
 | `look` | the look picked for round 4. Until then it is `null`, and the instructions leave round 4 out |
 | `github_app` | the app its own GitHub tool acts as |

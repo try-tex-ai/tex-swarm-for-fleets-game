@@ -7,9 +7,9 @@ sends it back. Then the Captain releases it, you play it, and you say what to
 change. A curator keeps what they learn, so the next round starts from it. It
 runs on [Tex](https://trytex.ai), defined here as Terraform.
 
-It is the swarm that builds [Fleets](https://github.com/try-tex-ai/fleets),
+It is the swarm that builds [Fleets](https://github.com/try-tex-ai/fleets-claude),
 made general so you can point it at a game of your own.
-**[Play Fleets](https://try-tex-ai.github.io/fleets/)** to see what it made.
+**[Play Fleets](https://try-tex-ai.github.io/fleets-claude/)** to see what it made.
 
 > **It spends real money, and nobody approves the code.** How much depends
 > mostly on the models you choose. The agents merge changes and publish the

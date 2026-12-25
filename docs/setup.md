@@ -29,7 +29,7 @@ pull request's pictures shows none; the agents still see them.
 
 1. Copy the starter, and write your game into `BRIEF.md`. It is worth an
    evening: it is what everything else follows. Ours, as round 1 started, is
-   [here](https://github.com/try-tex-ai/fleets/blob/e3871c9/BRIEF.md).
+   [here](https://github.com/try-tex-ai/fleets-claude/blob/e3871c9/BRIEF.md).
 
    ```sh
    cp -r game-repo ../my-game

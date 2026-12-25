@@ -160,9 +160,10 @@ def watch(label, most):
         time.sleep(EVERY)
 
 
-# The first repository by name, and not one whose name only starts the same.
-NAME = r"\b(?:name|repo)\\*[\"']?\s*[:=]\s*\\*[\"']?fleets(?![\w-])"
-FIRST = re.compile(rf"try-tex-ai(?:/|%2F|\.github\.io/)fleets(?![\w-])|try-tex-ai.{{0,120}}?{NAME}|{NAME}.{{0,120}}?try-tex-ai", re.I)
+# The first repository by name, or by the one it had, which GitHub still sends
+# on to it. Not one whose name only starts the same.
+NAME = r"\b(?:name|repo)\\*[\"']?\s*[:=]\s*\\*[\"']?fleets(?:-claude)?(?![\w-])"
+FIRST = re.compile(rf"try-tex-ai(?:/|%2F|\.github\.io/)fleets(?:-claude)?(?![\w-])|try-tex-ai.{{0,120}}?{NAME}|{NAME}.{{0,120}}?try-tex-ai", re.I)
 
 
 def names_it(s):
