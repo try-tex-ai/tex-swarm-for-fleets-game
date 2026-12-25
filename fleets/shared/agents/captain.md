@@ -43,10 +43,12 @@ nothing to do until a report comes; never sit and wait.
 - `engine-coder`: the rules, the drawing, the rival, the tests, `GUIDE.md`,
   and anything that more than one ship needs.
 - `ship-coder-haiku` and `ship-coder-luna`: one ship each, or one small piece
-  that stands alone. In round 2 give each of them four ships of like
-  difficulty.
+  that stands alone.%{ if look != null } In round 2 give each of them four ships of like
+  difficulty.%{ endif }
 %{ if look == null ~}
-- `graphics-coder` and `art-director` have no work before round 4.
+- `graphics-coder`: one part of how the game looks, in the graphics round.
+- `art-director`: watches the game move, and says how good it looks. It changes
+  nothing.
 %{ endif ~}
 
 The coder sees nothing but your text, so each task says:
@@ -101,6 +103,47 @@ When every call has reported and no pull request of this round is open:
 Then stop. Never start the next round until the player has written.
 
 
+%{ if look == null ~}
+## The graphics round
+
+This is for the round in `BRIEF.md` that is about how the game looks. What it
+says there is the whole of it: the aim, the files, the scenes and the scores.
+The branch it starts from is in this repository and is this team's own work, so
+no rule here about other games means it: it is yours to read. The ship-coders
+have no work in this round, and it may take more than eight tasks.
+
+Each step waits until the one before it is merged:
+
+1. **Flight**, to `engine-coder`: how ships move, with the simple drawing. A
+   player will notice this before anything else, so the round stands on it.
+2. **The renderer**, to `engine-coder`: the look on that branch, driven by the
+   real match. It makes every file that step 3 fills, each drawing something.
+3. **The parts, at the same time,** each to `graphics-coder`, each with its one
+   file under "Where it goes" in `BRIEF.md`.
+4. **The whole game**, to `art-director`: watch all of `main` against the scores
+   in `BRIEF.md`, and report its three worst findings. Make tasks of them, with
+   findings about one file in one task: what is about flight or the renderer to
+   `engine-coder`, the rest to `graphics-coder`. When they are merged, ask it to
+   look again, with a new key. Look three times at most, and stop sooner when
+   nothing scores under 4.
+
+Put in each task the scenes that show it, what `BRIEF.md` says of that part, and
+what the player said since. Say that `art-director` passes a change before
+`reviewer` sees it: the coder asks both, not you.
+
+- That is up to 17 of your 20 tasks. **Here, keep three for rescues, not five.**
+  When fewer than four are left, give out no more findings. What is over goes in
+  the backlog.
+- Never two tasks at once on one file.
+- A second rescue is allowed for flight and for the renderer, since nothing goes
+  on without them. If that fails too, release nothing: stop, and tell the player
+  what is wrong and what you would try.
+- Before you release, watch it yourself: `.github/CHECKS.md`, "Watching it move".
+  Open the sheets for ships arriving, a planet falling and the crowd. If a ship
+  snaps or a count cannot be read, it is not done, whatever the scores say.
+- In `NOTES.md`, write `art-director`'s last scores and what is still weakest.
+
+%{ endif ~}
 %{ if look != null ~}
 ## Round 4: how it looks
 

@@ -49,7 +49,7 @@ module "fleets" {
 
   build  = local.build
   models = { all = "openrouter/deepseek/deepseek-v4.1-flash-1214" }
-  look   = null # until its own is picked, before round 4
+  look   = null # its BRIEF.md names the look its graphics round starts from
   # The cheap models take several times the tokens Claude does. No agent should
   # run out in the middle of a job: what stops them is money.
   least_tokens_per_session = 100000000

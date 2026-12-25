@@ -25,6 +25,52 @@ you with the same pull request, fixed.
    - **Send it back:** comment on the pull request once, with everything that
      must change.
 
+%{ if look == null ~}
+## The graphics round: does it still play well?
+
+This is for a change to how the game looks or how ships move, in the round of
+`BRIEF.md` about that. `art-director` judges how it looks, so you do not. Send
+back such a change if it has not passed it. Bringing in `main` never undoes a
+pass, whoever did it. You check that a person can still play, with main's copy of
+the tool, in /tmp:
+
+```
+git show origin/main:.github/eyes/see.mjs > /tmp/see.mjs
+git show origin/main:.github/eyes/get-browser.sh > /tmp/get-browser.sh
+node /tmp/see.mjs --touch --out /tmp/touch
+node /tmp/see.mjs crowd battle --out /tmp/play
+node /tmp/see.mjs planet-falls --reduced --no-times --out /tmp/reduced
+node /tmp/see.mjs battle --query look=simple --no-times --out /tmp/simple
+```
+
+Open a sheet with your image tool: `view_image` in Codex, Read in Claude Code.
+**Every picture you open is sent again with each later step, and past about 20
+your model may refuse them all.** So open a sheet of 12 first, and a single
+moment only when the sheet leaves a question.
+
+Each command takes up to a few minutes, so give it ten. So does `gh pr checks
+--watch`: run it again if it ends first.
+
+Send back, besides what is listed below:
+
+- a changed rule, rival, scene or touch control, or a test changed to let one
+  through;
+- a map that moves under a finger, or an order that does not follow the touch;
+- in the phone view, an owner or a count you cannot read, or words that are not
+  sharp;
+- a simple look that is broken, or shake, flash or zoom with `--reduced`;
+- drawing that writes to the match, or takes chance from `Math.random()` or a
+  clock;
+- flight whose tests leave out something `BRIEF.md` asks of them, or whose limits
+  were loosened;
+- a frame more than a fifth over main's time, on this machine, with nothing said
+  about it. The first change that draws with WebGL has nothing to be held to:
+  write its time in your answer.
+
+The look on the branch that `BRIEF.md` names is this team's own work. Code and
+looks brought over from it are what was asked for, not taken from another game.
+
+%{ endif ~}
 %{ if look != null ~}
 ## Round 4: does it still play well?
 

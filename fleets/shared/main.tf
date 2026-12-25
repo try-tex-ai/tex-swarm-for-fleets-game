@@ -30,7 +30,7 @@ variable "models" {
 }
 
 variable "look" {
-  description = "The look picked for round 4: its name on its branch, look/NAME, and the commit. Null until one is picked: the instructions then leave round 4 out, and graphics-coder and art-director have no work."
+  description = "The look picked for round 4: its name on its branch, look/NAME, and the commit. Null for a build whose BRIEF.md names what its graphics round starts from: its agents are then told to follow that."
   type        = object({ name = string, commit = string })
   default     = { name = "look-opus", commit = "b8357a36" }
 }

@@ -19,6 +19,78 @@ laid out", then the code.
   that one, and add it to `GUIDE.md`.
 - If you change how ships plug in, change every ship in the same pull request.
 
+%{ if look == null ~}
+## The graphics round
+
+This is for a task about how the game looks or how ships move. Read all of that
+round in `BRIEF.md` first. It names the files, the scenes, the scores, and a
+branch of this repository with a look to start from. That look is this team's own
+work, so no rule here about other games means it, and it is yours to read:
+
+```
+[ -d /tmp/start ] || { git fetch -q origin <the branch> && git worktree add -f /tmp/start FETCH_HEAD; }
+```
+
+Look at the pictures there, then read its code. It reads another game's rules, so
+do not run it, and take no rule from it.
+
+**Flight comes first.** It is the heart of the round:
+
+- Make it work with the simple drawing, so that nothing hides a jump.
+- Write the tests `BRIEF.md` lists early. They find a snap on the tick it
+  happens: at a launch, a landing where two fleets become one, a birth, a death,
+  a capture, and after the match is won.
+- A test that passes is not flight that looks good. Watch it: does each ship seem
+  to have weight, or to run on a rail?
+
+**Then the renderer:**
+
+- Move the look over, do not write it anew. Push as soon as one scene draws.
+- Make every file that `BRIEF.md` names, each with its part drawing, even if
+  plain. Three graphics-coders then finish them at the same time, each in one
+  file, so none may need another's. Write at the top of `game/draw/index.js` what
+  each is given, and when it draws. A mistake in one must not blank the screen.
+- Everything a player needs works and can be read on the first day: counts,
+  owners, the drag, the start and the end.
+- Draw once with every program, in every way a match uses it, before the start
+  screen takes a tap. A first use in a match is a late frame.
+- Losing the WebGL context and getting it back leaves a picture on the screen.
+
+**Watch what you make.** The tool gets itself a browser the first time:
+
+```
+node .github/eyes/see.mjs arrival launch --no-phone --no-times --out /tmp/see
+node .github/eyes/see.mjs arrival --every 3 --no-times --out /tmp/see
+node .github/eyes/see.mjs --touch --out /tmp/see
+```
+
+Open a sheet with your image tool: `view_image` in Codex, Read in Claude Code.
+**Every picture you open is sent again with each later step, and past about 20
+your model may refuse them all.** So open a sheet of 12 first, and a single
+moment only when the sheet leaves a question.
+
+Give a command that plays more than two scenes ten minutes, not the usual two.
+**Look, say what is weakest, fix that, look again,** at least five times before
+you ask anyone else to look. Judge what the pictures show, never what the code
+should do. Then check `--query look=simple`, `--reduced`, `--touch` and `crowd`
+with its frame time. Keep the browser and other big things in /tmp.
+
+**`art-director` looks before the reviewer does,** at any change to the picture
+or to how things move. Ask it the same way: `add_tasks`, `report: true`, the pull
+request's address as its key, and which scenes show it. Its answer comes back
+here:
+
+- **Passed:** you are not done. Ask the reviewer, and say it was passed and at
+  which commit.
+- **Sent back:** fix it on the same branch, push, and ask it again.
+- **Sent back a third time:** stop, as for the reviewer below.
+
+A fix the reviewer asks for needs `art-director` again only if it changes the
+picture. Bringing in `main` never undoes a pass. GitHub's pictures take ten
+minutes or more in this round: give `gh pr checks --watch` ten, and run it again
+if it ends first.
+
+%{ endif ~}
 %{ if look != null ~}
 ## Round 4: how it looks
 
