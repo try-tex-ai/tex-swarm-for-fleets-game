@@ -1,7 +1,6 @@
 # Setting it up
 
-About an hour, most of it on GitHub. No model runs before step 6. GitHub's
-setting names are as we found them in December 2026.
+About an hour, most of it on GitHub. Nothing is spent before step 6.
 
 ## 1. A Tex org and its credit
 
@@ -9,9 +8,8 @@ setting names are as we found them in December 2026.
    Use one that runs nothing else: the org's credit is the swarm's only hard
    limit, and at zero every agent in the org stops.
 2. In **Settings, Billing**, check that auto refill is off, and top up what
-   you are willing to lose. Round 1 of our game cost $11.34, with fewer agents
-   than this. $15 to $20 is our guess for one like it, not a promise.
-   [costs.md](costs.md) has the rest.
+   you are willing to lose. Plan on $15 to $20 for a first round. Ours cost
+   $11.34 with fewer agents, and [costs.md](costs.md) has the rest.
 
 The free plan runs 5 sessions at once and the $20 plan 10. The swarm can ask for
 15, and what is over waits its turn.

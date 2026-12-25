@@ -105,7 +105,7 @@ locals {
       gives_work = false
       egress     = local.eyes
     }
-    # A trial of a second reviewer, now over. It gets no work: the Captain's
+    # A second reviewer, from the early rounds. It gets no work: the Captain's
     # instructions do not name it, nor does the Captain hear from it.
     reviewer-luna = {
       file       = "reviewer-luna.md"

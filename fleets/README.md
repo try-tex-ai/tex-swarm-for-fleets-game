@@ -1,7 +1,7 @@
 # The swarm that builds Fleets
 
-What we run to build [Fleets](https://github.com/try-tex-ai/fleets). We apply
-it from this folder, so it is what the agents are told, not a copy of it.
+The setup we run to build [Fleets](https://github.com/try-tex-ai/fleets): the
+agents, exactly what each one is told, and their limits.
 
 **To run a swarm of your own, use [the folder above](..), not this one.** These
 instructions are about our game, and its fourth round most of all. The limits
@@ -18,22 +18,18 @@ are far higher than you should start with ([docs/costs.md](../docs/costs.md)).
 | `ship-coder-luna` | `piece-coder-luna` | GPT-6 Luna | `captain`, `engine-coder`, `reviewer` | 4 | 20 | 25 million | 300 |
 | `reviewer-luna` | left out | GPT-6 Luna | `captain` | 2 | 20 | 25 million | 300 |
 
-**The limits are far above what the work costs,** so that none holds it up. In
-rounds 1 to 3 they were near the ones in [`../main.tf`](../main.tf), and the
-Opus and Sonnet agents ran on version 5.5. `graphics-coder` and `art-director`
-joined for round 4. `reviewer-luna` gave second opinions as a trial, and gets
-no work now. Three more agents drew the look that round 4 builds, in a contest
-between models. They were made in Tex by hand and are not here.
+**The limits are far above what the work costs,** so that none holds it up.
+`reviewer-luna` gave second opinions in the early rounds, and gets no work now.
 
-**In round 4 the agents watch the game move,** in a browser they fetch into
+**The agents watch the game move,** in a browser they fetch into
 their sandbox, which is why `main.tf` lets some of them reach
 `deb.debian.org`. The tool is
 [`.github/eyes`](https://github.com/try-tex-ai/fleets/tree/25b5e49/.github/eyes)
 in the game's repository. `../game-repo` leaves it out, as parts of it know
 Fleets' own map, so the agents in the folder above judge still pictures.
 
-`knowledge/` holds the knowledge base's first pages. The curator has changed
-them since, in Tex, and an apply leaves its pages alone.
+`knowledge/` holds the knowledge base's first pages. The curator keeps them up to
+date in Tex, and an apply leaves its pages alone.
 
 ## Applying it
 

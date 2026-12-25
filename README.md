@@ -81,22 +81,18 @@ Once the curator or a person changes one, a later `terraform apply` leaves it
 as it is.
 
 **The limits here are lower than ours.** Each agent stops taking new work
-after $3 to $8 a day, where we now let some spend $100.
-[docs/costs.md](docs/costs.md) says why, and what a limit does not stop.
+after $3 to $8 a day. Some of ours may spend $100.
+[docs/costs.md](docs/costs.md) compares them, and says what a limit does not
+stop.
 
-## What we have and have not run
+## What it can build
 
-The agents in [`fleets/`](fleets) have worked with real models for four rounds,
-and the last is not over. The instructions in `agents/` are theirs with Fleets
-taken out: ships became pieces, and what was only about one round is gone. Both
-swarms are made by the same Terraform, in `swarm/`. We have applied this configuration to a test copy of Tex and played
-rounds on it with scripts in place of the models and of GitHub. The tasks,
-reports, limits and refusals worked. **No model has built a game from it
-yet.**
+Games that run in a browser, with no library and no build step. The checks and
+the pictures rely on that. To build something else, start by changing
+`game-repo/.github` and "How the code is laid out" in the brief.
 
-They build a game that runs in a browser with no library and no build step,
-because the checks and the pictures rely on that. For anything else, start
-with `game-repo/.github` and "How the code is laid out" in the brief.
+The instructions in `agents/` are the ones we use for Fleets, with everything
+about Fleets taken out. The originals are in [`fleets/agents`](fleets/agents).
 
 ## License
 

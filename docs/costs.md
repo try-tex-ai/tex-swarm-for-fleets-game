@@ -22,20 +22,18 @@ cents off its total.
 | `reviewer` | Sonnet | $2.28 |
 | `ship-coder-haiku` | Haiku | $0.26 |
 | `ship-coder-luna` | GPT-6 Luna | $0.25 |
-| `reviewer-luna`, a trial | GPT-6 Luna | $0.21 |
+| `reviewer-luna`, for second opinions | GPT-6 Luna | $0.21 |
 | the curator | Haiku | $0.08 |
 
 The two agents on Opus were 90% of it.
 
-**Yours will differ.** Those rounds had no `graphics-coder` and no
-`art-director`, which this swarm has, both on Opus. And the Claude agents then
-ran Opus 5.5, Sonnet 5.5 and Haiku 5.5, where `main.tf` has Opus and Sonnet
-5.6.
+**Yours will differ.** This swarm also has a `graphics-coder` and an
+`art-director`, both on Opus, which joined ours in round 4. Rounds 1 to 3 ran on
+Opus 5.5 and Sonnet 5.5, and `main.tf` has 5.6 of both.
 
-## Round 4: $30.72 so far
+## Round 4: better graphics
 
-Round 4 is about how the game looks, and it is still running. As of 25
-December 2026:
+What its first two steps cost:
 
 | Step | Cost |
 |---|---:|
@@ -54,8 +52,8 @@ we raised them a long way, so that no agent would wait on one:
 |---|---:|---:|---:|
 | `captain` | $4 | $4 | $50 |
 | `engine-coder` | $8 | $8 | $100 |
-| `graphics-coder` | $8 | none yet | $100 |
-| `art-director` | $4 | none yet | $50 |
+| `graphics-coder` | $8 | not in the swarm | $100 |
+| `art-director` | $4 | not in the swarm | $50 |
 | `reviewer` | $6 | $6 | $50 |
 | `piece-coder-haiku` | $3 | $3 | $20 |
 | `piece-coder-luna` | $3 | $3 | $20 |

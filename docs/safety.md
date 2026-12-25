@@ -43,8 +43,6 @@ is always the App, so no agent can. Then:
 - your own pull requests need someone else's approval too, unless you add
   yourself to the ruleset's bypass list.
 
-We have not run it that way.
-
 ## What the reviewer is
 
 Another model, reading the change. It caught real things for us, such as marks
