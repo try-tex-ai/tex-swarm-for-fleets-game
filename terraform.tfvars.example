@@ -1,0 +1,18 @@
+# Your game's repository and its name.
+repo = "acme/my-game"
+game = "My Game"
+
+# Your GitHub App, from docs/setup.md, step 3.
+github_app = {
+  client_id       = "Iv23liEXAMPLE"
+  installation_id = 12345678
+}
+
+# Members of your Tex org emailed when an agent fails or a limit stops it.
+notify_email = ["you@example.com"]
+
+# The name and email on the agents' commits, which are as public as the repository.
+# commit_author = { name = "Game swarm", email = "swarm@example.com" }
+
+# Where the game is played, if not at the repository's GitHub Pages address.
+# url = "https://play.example.com/"
