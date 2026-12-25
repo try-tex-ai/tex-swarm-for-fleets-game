@@ -106,7 +106,7 @@ the pictures rely on that. To build something else, start by changing
 `game-repo/.github` and "How the code is laid out" in the brief.
 
 The instructions in `agents/` are the ones we use for Fleets, with everything
-about Fleets taken out. The originals are in [`fleets/agents`](fleets/agents).
+about Fleets taken out. The originals are in [`fleets/shared/agents`](fleets/shared/agents).
 
 ## License
 

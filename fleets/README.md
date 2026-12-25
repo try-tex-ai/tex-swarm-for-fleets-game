@@ -5,7 +5,7 @@ agents, exactly what each one is told, and their limits.
 
 **To run a swarm of your own, use [the folder above](..), not this one.** These
 instructions are about our game, and its fourth round most of all. The limits in
-`main.tf` are set high so that none holds up the work, and they let the swarm
+`shared/main.tf` are set high so that none holds up the work, and they let the swarm
 spend a great deal in a day: do not start with them
 ([docs/costs.md](../docs/costs.md)).
 
@@ -20,32 +20,60 @@ spend a great deal in a day: do not start with them
 | `ship-coder-luna` | `piece-coder-2` | `captain`, `engine-coder`, `reviewer` |
 | `reviewer-luna` | left out | `captain` |
 
-`main.tf` has each one's model and limits, and `models` in `terraform.tfvars`
+`shared/main.tf` has each one's model and limits, and `models` in `terraform.tfvars`
 changes a model, as in the folder above. The two ship coders are named after the
 models they started on. `reviewer-luna` gave second opinions in the early rounds, and
 gets no work now.
 
 **The agents watch the game move,** in a browser they fetch into
-their sandbox, which is why `main.tf` lets some of them reach
+their sandbox, which is why `shared/main.tf` lets some of them reach
 `deb.debian.org`. The tool is
 [`.github/eyes`](https://github.com/try-tex-ai/fleets/tree/25b5e49/.github/eyes)
 in the game's repository. `../game-repo` leaves it out, as parts of it know
 Fleets' own map, so the agents in the folder above judge still pictures.
 
-`knowledge/` holds the knowledge base's first pages. The curator keeps them up to
+Each build's `knowledge/` holds the knowledge base's first pages. The curator keeps them up to
 date in Tex, and an apply leaves its pages alone.
+
+## A folder for each build
+
+`shared/` is the swarm: the agents, their instructions and their limits, once.
+Each folder beside it is one build of the game by that swarm, and says only what
+differs. `claude/` is the first build and sets nothing. `deepseek/` is the second.
+
+| Setting | What it does |
+|---|---|
+| `build` | goes before every agent's name, and after `fleets-` in the names of the knowledge base, the tool and the repository |
+| `models` | what the agents run on |
+| `look` | the look picked for round 4. Until then it is `null`, and the instructions leave round 4 out |
+| `github_app` | the app its own GitHub tool acts as |
+| `most_dollars_a_day` | the most any one agent may spend in a day |
+
+Its `knowledge/` holds blank first pages. For another build, copy `deepseek/`,
+name the folder after the build, and change `build` and `models`.
 
 ## Applying it
 
-This works only for us, as it needs our org's token. Whom Tex emails is in
-`terraform.tfvars`, which git ignores. The state is kept
-outside the checkout:
+This works only for us, as it needs our org's token, which `go` asks for and
+keeps nowhere. Whom Tex emails is in each folder's `terraform.tfvars`, which git
+ignores. Each build's state is in `~/.config/tex`, outside the checkout.
 
 ```sh
-terraform init -backend-config="path=$HOME/.config/tex/fleets.tfstate"
-terraform plan
+./go deepseek apply              # shows the change, asks, and applies it
+./go deepseek watch round-1 11   # stops this build once round-1 has cost $11
+./go deepseek stop               # stops this build now
+./go deepseek peeked             # which sessions name the first game
 ```
 
+Open `watch` before the first message of a round: it counts from when it first
+opens. It reads what Tex charged and what OpenRouter billed every 20 seconds, and
+needs the laptop awake. It touches no other build's agents.
+
 Read the plan before any apply: a change that is not in these files was made in
-Tex by hand, and an apply would undo it. A change to the agents is a commit here
-first, then an apply.
+Tex by hand, and an apply would undo it. A change to `shared/` changes every build
+at its next apply.
+
+**One build's folder with another's state** would delete that build's agents, as
+their names differ. `go` refuses it, and so does Terraform itself, for a destroy
+too. An agent, tool or knowledge base that exists is never taken over: Terraform
+refuses to make one whose name is taken.

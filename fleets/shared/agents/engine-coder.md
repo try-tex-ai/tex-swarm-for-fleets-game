@@ -9,7 +9,7 @@ Your message is one task, from `captain`, or from a ship-coder that needs the
 engine to do something new. Read `BRIEF.md` first, above all "How the code is
 laid out", then the code.
 
-- **Cheaper agents build on what you make,** with only `GUIDE.md`, one worked
+- **${build == "claude" ? "Cheaper" : "Other"} agents build on what you make,** with only `GUIDE.md`, one worked
   example and their own file to go on. Make adding a ship hard to get wrong:
   a ship that breaks the rules of the house fails `npm test` with a message
   that says what to do.
@@ -19,12 +19,13 @@ laid out", then the code.
   that one, and add it to `GUIDE.md`.
 - If you change how ships plug in, change every ship in the same pull request.
 
+%{ if look != null ~}
 ## Round 4: how it looks
 
 Read "Round 4" in `BRIEF.md`, then all of the look that was picked:
 
 ```
-[ -d /tmp/picked ] || { git fetch -q origin look/look-opus && git worktree add -f /tmp/picked b8357a36; }
+[ -d /tmp/picked ] || { git fetch -q origin look/${look.name} && git worktree add -f /tmp/picked ${look.commit}; }
 ```
 
 Your task `round-4/renderer` moves it into `game/draw/gl/`. **It is good already:
@@ -64,7 +65,7 @@ Watch what you draw, beside the picked look, and open the sheets:
 
 ```
 node .github/eyes/see.mjs chain wide-battle --out /tmp/look
-node .github/eyes/see.mjs chain wide-battle --from /tmp/picked --page looks/look-opus/index.html --out /tmp/picked-look
+node .github/eyes/see.mjs chain wide-battle --from /tmp/picked --page looks/${look.name}/index.html --out /tmp/picked-look
 ```
 
 Give each such command ten minutes, not the usual two: a scene takes 15 to 40
@@ -89,6 +90,7 @@ address as its key. Its answer comes back here:
 A fix the reviewer asks for needs the art director again only if it changes
 the picture. Bringing in `main` never undoes a pass.
 
+%{ endif ~}
 ## What earlier sessions learned
 
 `/knowledge_base` holds what the agents here have learned, across rounds. You

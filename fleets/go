@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""The one way to change, watch or stop a build of Fleets.
+
+  ./go deepseek apply              shows what would change, asks, and changes it
+  ./go deepseek watch round-1 11   from now, holds what it calls round-1 to $11
+  ./go deepseek stop               stops this build's agents, and no others
+  ./go deepseek peeked             lists sessions that name the first game
+
+The first word is a folder here: claude is the first build. It asks for the
+org's API token, and keeps it nowhere.
+"""
+
+import getpass, http.client, json, os, re, subprocess, sys, time, urllib.error, urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from pathlib import Path
+
+from whose_state import build, names
+
+HERE = Path(__file__).resolve().parent
+KEPT = Path(os.environ.get("FLEETS_STATES", Path.home() / ".config/tex"))
+URL = os.environ.get("FLEETS_URL", "https://app.trytex.ai")
+EVERY = float(os.environ.get("FLEETS_EVERY", 20))
+QUIET = float(os.environ.get("FLEETS_QUIET", 60))
+BLIND = float(os.environ.get("FLEETS_BLIND", 300))
+
+
+def api(method, path, body=None):
+    req = urllib.request.Request(URL + path, None if body is None else json.dumps(body).encode(),
+                                 {"authorization": f"Bearer {TOKEN}", "content-type": "application/json"}, method=method)
+    with urllib.request.urlopen(req, timeout=30) as got:
+        return json.loads(got.read() or b"null")
+
+
+def terraform(*args, **more):
+    return subprocess.run(["terraform", *args], cwd=HERE / BUILD, env={**os.environ, "TEX_API_KEY": TOKEN}, **more)
+
+
+def right_org():
+    """Every build is in the org that has the first build's Captain."""
+    try:
+        api("GET", "/v1/agents/captain")
+    except urllib.error.HTTPError as e:
+        sys.exit("Refused: this token's org does not have the first build's agents." if e.code == 404 else f"Tex refused the token: {e.code}.")
+
+
+def apply():
+    holds = build(STATE)
+    if holds not in ("", BUILD):
+        sys.exit(f"Refused: {STATE} is the {holds} build's.")
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    if terraform("init", "-reconfigure", "-input=false", f"-backend-config=path={STATE}", stdout=subprocess.DEVNULL).returncode:
+        sys.exit(1)
+    plan = HERE / BUILD / "tfplan"
+    try:
+        done = terraform("plan", "-input=false", "-detailed-exitcode", f"-out={plan}")
+        if done.returncode != 2:
+            sys.exit(done.returncode)
+        if input(f"\nApply this to the {BUILD} build? Type {BUILD}: ") != BUILD:
+            sys.exit("Nothing was changed.")
+        sys.exit(terraform("apply", "-input=false", str(plan)).returncode)
+    finally:
+        plan.unlink(missing_ok=True)
+
+
+def sessions():
+    """Every session of this build's agents, newest first."""
+    out, before = [], ""
+    while page := api("GET", f"/api/sessions?limit=100{before}"):
+        out += [s for s in page if s["agent"] in AGENTS]
+        before = f"&before={page[-1]['id']}"
+        if len(page) < 100:
+            break
+    return out
+
+
+# Tex could not be reached, or its answer broke off or made no sense.
+UNREAD = (OSError, http.client.HTTPException, KeyError, ValueError)
+
+
+def at_work(s):
+    return s["state"]["state"] in ("pending", "running")
+
+
+def halt():
+    """Pauses each queue and stops each session. Says whether any was at work.
+    One that is gone or has ended holds up none of the others."""
+    running, failed = [s for s in sessions() if at_work(s)], None
+    for path, body in [(f"/api/sessions/{s['id']}/stop", None) for s in running] + [(f"/v1/agents/{a}/tasks/pause", {"paused": True}) for a in AGENTS]:
+        try:
+            api("POST", path, body)
+        except UNREAD as e:
+            if getattr(e, "code", 0) not in (404, 409):
+                failed = e
+    if failed:
+        raise failed
+    return bool(running)
+
+
+def stop():
+    """A stopped agent's report can wake the one that gave it the work, past a
+    paused queue. So this goes on until nothing has run for a minute."""
+    print("Stopping.", flush=True)
+    quiet = time.time()
+    while time.time() - quiet < QUIET:
+        try:
+            if halt():
+                quiet = time.time()
+        except UNREAD as e:
+            quiet = time.time()
+            print(f"\aCould not reach Tex ({e!r}). Trying again. Stop it in Tex if this goes on.", flush=True)
+        time.sleep(1)
+    print("Every queue is paused and nothing runs. Work that waited is cancelled. To start again, let each queue go on in Tex, then write to the Captain.", flush=True)
+
+
+def spent():
+    """What this build has cost: Tex's charges, and the models on the org's own keys."""
+    day = datetime.now(timezone.utc).date()
+    start = max(day.fromordinal(day.toordinal() - 91).isoformat(), "2026-12-25")
+    base = f"fleets-{BUILD}" if BUILD != "claude" else "fleets"
+    mine = {*AGENTS, f"curator · {base}", f"dreams · {base}"}
+    dollars = unpriced = 0
+    for line in api("GET", f"/v1/usage?from={start}&to={day}&by=agent")["groups"]:
+        if line["key"] in mine:
+            dollars += line["charged_usd"] + line["tokens"].get("org", {}).get("list_usd", 0)
+            unpriced += sum(k.get("unpriced_calls", 0) for k in line["tokens"].values())
+    return dollars, unpriced
+
+
+def watch(label, most):
+    most = float(most)
+    at = KEPT / f"{STATE.stem}-{label}.json"
+    if not at.exists():
+        at.write_text(json.dumps(spent()))
+        print(f"Counting starts now, and {at} keeps it.")
+    began = json.loads(at.read_text())
+    print(f"{label} may spend ${most:.2f}. Leave this open and the laptop awake.", flush=True)
+    stopped, read = False, time.time()
+    while True:
+        try:
+            now, unpriced = spent()
+            read = time.time()
+            used = now - began[0]
+            print(f"\r{time.strftime('%H:%M')}  ${used:.4f} of ${most:.2f}  ", end="", flush=True)
+            why = f"{label} has spent ${used:.4f}" if used >= most else "a model call came back with no price" if unpriced > began[1] else None
+            if why and (not stopped or any(at_work(s) for s in sessions())):
+                print(f"\n\a{why}.", flush=True)
+                stop()
+                stopped = True
+                began[1] = unpriced
+                at.write_text(json.dumps(began))
+        except UNREAD as e:
+            print(f"\n\aCannot read what it spent ({e!r}).", flush=True)
+            if getattr(e, "code", 0) in (401, 403):
+                sys.exit("\aNOTHING IS WATCHING NOW: Tex refuses this token. Make another and start the watch again, or stop the agents in Tex.")
+            if time.time() - read > BLIND:
+                print("That is too long not to know, so it stops the build.", flush=True)
+                stop()
+                stopped, read = True, time.time()
+        time.sleep(EVERY)
+
+
+# The first repository by name, and not one whose name only starts the same.
+NAME = r"\b(?:name|repo)\\*[\"']?\s*[:=]\s*\\*[\"']?fleets(?![\w-])"
+FIRST = re.compile(rf"try-tex-ai(?:/|%2F|\.github\.io/)fleets(?![\w-])|try-tex-ai.{{0,120}}?{NAME}|{NAME}.{{0,120}}?try-tex-ai", re.I)
+
+
+def names_it(s):
+    req = urllib.request.Request(f"{URL}/api/sessions/{s['id']}/events", headers={"authorization": f"Bearer {TOKEN}"})
+    hits = 0
+    with urllib.request.urlopen(req, timeout=60) as got:
+        for line in got:
+            if line.startswith(b":"):  # Tex has sent all there is, and waits for more
+                break
+            hits += len(FIRST.findall(line.decode(errors="replace")))
+    return hits
+
+
+def peeked():
+    all_of = sessions()
+    print(f"Reading {len(all_of)} sessions. This takes about {15 * (len(all_of) // 20 + 1)} seconds.", flush=True)
+    with ThreadPoolExecutor(20) as pool:
+        found = [(s, n) for s, n in zip(all_of, pool.map(names_it, all_of)) if n]
+    for s, n in found:
+        print(f"{s['id']}  {s['agent']}  names it {n} times: read it")
+    running = sum(at_work(s) for s in all_of)
+    print(f"{len(found)} of {len(all_of)} name the first game's repository." + (f" {running} still run: check again after." if running else ""))
+
+
+if __name__ == "__main__":
+    BUILD, does, *rest = (sys.argv[1:] + ["", ""])[: max(2, len(sys.argv) - 1)]
+    does = {("apply", 0): apply, ("watch", 2): watch, ("stop", 0): stop, ("peeked", 0): peeked}.get((does, len(rest)))
+    if not does or BUILD == "shared" or not (HERE / BUILD / "main.tf").exists():
+        sys.exit(__doc__)
+    STATE = KEPT / ("fleets.tfstate" if BUILD == "claude" else f"fleets-{BUILD}.tfstate")
+    AGENTS = names(STATE)
+    if does != apply and build(STATE) != BUILD:
+        sys.exit(f"{STATE} has no agents of the {BUILD} build. Apply it first.")
+    TOKEN = sys.stdin.readline().strip() if not sys.stdin.isatty() else getpass.getpass("The fleets org's API token: ").strip()
+    right_org()
+    does(*rest)

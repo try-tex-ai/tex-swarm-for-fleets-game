@@ -11,12 +11,20 @@ terraform {
   }
 }
 
+locals {
+  knowledge = coalesce(var.knowledge, "${var.folder}/knowledge")
+
+  # An agent's name where the words mean the agent: in code, in a heading, or
+  # signing a commit.
+  names = "/(`|# |Agent: )(${join("|", keys(var.agents))})(`|\n)/"
+}
+
 # What the agents have learned, across rounds. Every agent reads it, and only
 # its curator writes it, from what each session reports.
 resource "tex_knowledge_base" "game" {
   name        = var.knowledge_base.name
   description = var.knowledge_base.description
-  guidance    = file("${var.folder}/knowledge-base-guidance.md")
+  guidance    = replace(templatefile("${var.folder}/knowledge-base-guidance.md", var.words), local.names, "$${1}${var.prefix}$${2}$${3}")
 
   curator {
     model          = lookup(var.models, "curator", "claude-haiku-5-5")
@@ -25,24 +33,28 @@ resource "tex_knowledge_base" "game" {
 
   # Starting pages. Once the curator or a person changes one, it is theirs:
   # a later apply leaves it as it is.
-  seed = { for f in fileset("${var.folder}/knowledge", "**/*.md") : f => file("${var.folder}/knowledge/${f}") }
+  seed = { for f in fileset(local.knowledge, "**/*.md") : f => file("${local.knowledge}/${f}") }
 }
 
 resource "tex_agent" "swarm" {
   for_each = var.agents
 
-  name           = each.key
+  name           = "${var.prefix}${each.key}"
   model          = lookup(var.models, each.key, lookup(var.models, "all", each.value.model))
   knowledge_base = tex_knowledge_base.game.name
 
-  instructions = templatefile("${var.folder}/agents/${each.value.file}", {
-    agent = each.key
-    game  = var.game
-    repo  = var.repo
-    url   = var.url
-  })
+  # The instructions name the other agents, so those names take the prefix too.
+  instructions = join("", [replace(
+    templatefile("${var.folder}/agents/${each.value.file}", merge(var.words, {
+      agent = "${var.prefix}${each.key}"
+      game  = var.game
+      repo  = var.repo
+      url   = var.url
+    })),
+    local.names, "$${1}${var.prefix}$${2}$${3}"
+  ), var.also])
 
-  allowed_message_senders = each.value.senders
+  allowed_message_senders = [for s in each.value.senders : replace(s, "/^agent:/", "agent:${var.prefix}")]
 
   tools {
     mcp = [{ server = var.github_tool }]

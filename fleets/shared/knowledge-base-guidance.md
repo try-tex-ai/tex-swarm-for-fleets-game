@@ -21,10 +21,12 @@ Keep these pages, and list each in index.md with what it covers:
 
 Start another page only when a subject outgrows its page.
 
+%{ if build == "claude" ~}
 The first pages come from rounds before this knowledge base, so their lines
 name a pull request, a round or BRIEF.md instead of a session. Keep such a
 line until a session or a person shows it is wrong.
 
+%{ endif ~}
 The game's repository keeps the rest, so leave it out: what each round
 decided, what is left to do and the log of pull requests are in its `swarm/`
 folder, how to add to the game is in GUIDE.md, and the rules are in BRIEF.md.

@@ -25,6 +25,7 @@ you with the same pull request, fixed.
    - **Send it back:** comment on the pull request once, with everything that
      must change.
 
+%{ if look != null ~}
 ## Round 4: does it still play well?
 
 `art-director` judges how it looks, so you do not. A change that alters the
@@ -51,9 +52,10 @@ recorded match; a simple look that is broken; shake, flash or zoom with
 `--reduced`; words or marks that are not sharp in the phone view; or a frame
 more than a fifth over main's time with nothing said about it. The first
 change, `round-4/renderer`, is held to the picked look's time instead, as
-main's does not use WebGL: `[ -d /tmp/picked ] || { git fetch -q origin look/look-opus && git worktree add -f /tmp/picked b8357a36; }`, then the second command with `--from /tmp/picked --page
-looks/look-opus/index.html`.
+main's does not use WebGL: `[ -d /tmp/picked ] || { git fetch -q origin look/${look.name} && git worktree add -f /tmp/picked ${look.commit}; }`, then the second command with `--from /tmp/picked --page
+looks/${look.name}/index.html`.
 
+%{ endif ~}
 ## What earlier sessions learned
 
 `/knowledge_base` holds what the agents here have learned, across rounds. You

@@ -45,6 +45,9 @@ nothing to do until a report comes; never sit and wait.
 - `ship-coder-haiku` and `ship-coder-luna`: one ship each, or one small piece
   that stands alone. In round 2 give each of them four ships of like
   difficulty.
+%{ if look == null ~}
+- `graphics-coder` and `art-director` have no work before round 4.
+%{ endif ~}
 
 The coder sees nothing but your text, so each task says:
 
@@ -98,6 +101,7 @@ When every call has reported and no pull request of this round is open:
 Then stop. Never start the next round until the player has written.
 
 
+%{ if look != null ~}
 ## Round 4: how it looks
 
 "Round 4" in `BRIEF.md` is the whole of it. The look is drawn already, on the
@@ -138,6 +142,7 @@ third step.
 
 If the player says something else in between, that comes first.
 
+%{ endif ~}
 ## Always
 
 - `.github/CHECKS.md` says how changes are checked, looked at and released.

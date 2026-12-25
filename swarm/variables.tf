@@ -86,3 +86,27 @@ variable "notify_email" {
   description = "Members of the Tex org emailed when an agent fails or a limit stops it."
   type        = list(string)
 }
+
+variable "prefix" {
+  description = "Goes before every agent's name, so that two swarms can share an org, such as \"deepseek-\". Changing it later deletes the agents and makes new ones."
+  type        = string
+  default     = ""
+}
+
+variable "knowledge" {
+  description = "Where the knowledge base's first pages are, when not in the folder's knowledge/."
+  type        = string
+  default     = null
+}
+
+variable "words" {
+  description = "What the instructions may use besides agent, game, repo and url."
+  type        = any
+  default     = {}
+}
+
+variable "also" {
+  description = "Goes at the end of every agent's instructions."
+  type        = string
+  default     = ""
+}
