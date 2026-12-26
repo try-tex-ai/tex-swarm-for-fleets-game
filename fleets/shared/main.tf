@@ -96,7 +96,7 @@ locals {
       file    = "engine-coder.md"
       model   = "claude-opus-5-6"
       senders = ["agent:captain", "agent:ship-coder-haiku", "agent:ship-coder-luna", "agent:reviewer", "agent:graphics-coder", "agent:art-director"]
-      at_once = 1
+      at_once = 3
       dollars = 100
       tokens  = 50000000
       turns   = 600
