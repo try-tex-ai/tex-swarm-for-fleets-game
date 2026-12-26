@@ -53,6 +53,13 @@ that can use tools and see pictures, with your own OpenRouter key.
 A change that leaves the picture alone skips the art director. A coder may ask
 `engine-coder` for something its piece needs, once.
 
+**It works in parallel.** The Captain cuts a big problem into small ones that
+touch different files, and gives them out together: `engine-coder`,
+`graphics-coder` and `art-director` each take three tasks at once, and each
+piece-coder four. One big task holds up everything behind it, so this matters
+most with a cheaper model, which can take many more steps to finish one.
+`at_once` in `main.tf` sets the numbers.
+
 Each arrow is one call to Tex's `add_tasks` with `report: true`: when the work
 ends, Tex wakes the session that gave it, with the other's last message. So a
 fix goes back to the session that asked for it, and no agent sits and waits.

@@ -13,6 +13,9 @@ laid out", then the code.
   example and their own file to go on. Make adding a piece hard to get wrong:
   one that breaks the rules of the house fails `npm test` with a message that
   says what to do.
+- **Others work beside you,** other engine-coders among them, each in their own
+  files. Put parts that will be worked on at the same time in separate files,
+  and merge the shared base early, so they can start.
 - **Keep it small and plain.** Build what the task asks, and nothing for
   later rounds.
 - When a coder asks for something, make it work for any piece, not only that

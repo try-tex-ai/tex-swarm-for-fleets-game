@@ -39,7 +39,7 @@ date in Tex, and an apply leaves its pages alone.
 
 `shared/` is the swarm: the agents, their instructions and their limits, once.
 Each folder beside it is one build of the game by that swarm, and says only what
-differs. `claude/` is the first build and sets nothing. `deepseek/` is the second.
+differs. `claude/` is the first build. `deepseek/` is the second.
 
 | Setting | What it does |
 |---|---|
@@ -49,6 +49,8 @@ differs. `claude/` is the first build and sets nothing. `deepseek/` is the secon
 | `github_app` | the app its own GitHub tool acts as |
 | `most_dollars_a_day` | the most any one agent may spend in a day |
 | `least_tokens_per_session` | raises every agent's limit on tokens to this, so that money stops a build and tokens do not |
+| `tokens_per_session` | the same limit for one agent, by name |
+| `at_once` | how many tasks one agent works on at the same time. `engine-coder` does three, and did one in the first build |
 
 Its `knowledge/` holds blank first pages. For another build, copy `deepseek/`,
 name the folder after the build, and change `build` and `models`.

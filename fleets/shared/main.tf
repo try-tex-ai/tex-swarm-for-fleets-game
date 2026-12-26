@@ -47,6 +47,18 @@ variable "least_tokens_per_session" {
   default     = 0
 }
 
+variable "tokens_per_session" {
+  description = "An agent's limit on tokens a session, by its name without the build's, in place of what its own limit below and least_tokens_per_session give it."
+  type        = map(number)
+  default     = {}
+}
+
+variable "at_once" {
+  description = "How many tasks an agent works on at the same time, by its name without the build's, in place of its own number below."
+  type        = map(number)
+  default     = {}
+}
+
 variable "github_app" {
   description = "The GitHub App the build's own tool acts as: its Client ID and its installation's number. Without it the agents use fleets-github, which was made on the Tools page."
   type        = object({ client_id = string, installation_id = string })
@@ -231,7 +243,8 @@ module "swarm" {
   prefix    = local.prefix
   agents = { for name, a in local.agents : name => merge(a, {
     dollars = min(a.dollars, var.most_dollars_a_day)
-    tokens  = max(a.tokens, var.least_tokens_per_session)
+    tokens  = lookup(var.tokens_per_session, name, max(a.tokens, var.least_tokens_per_session))
+    at_once = lookup(var.at_once, name, a.at_once)
   }) }
   models       = var.models
   words        = { look = var.look, build = var.build }

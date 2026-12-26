@@ -39,7 +39,7 @@ The limits in `main.tf` slow things down before that. For each agent:
 |---|---|
 | `dollars` | New tasks, once its sessions of the last 24 hours have cost this much |
 | `tokens` | One session, once it has used this many, cached ones included |
-| `at_once` | How many tasks it works on at the same time |
+| `at_once` | How many tasks it works on at the same time. More finishes sooner, and spends sooner too |
 
 What they do not do:
 
@@ -49,7 +49,9 @@ What they do not do:
 - **They do not add up to a ceiling,** for the same reason. The curator is outside
   them too: it has a limit of its own, in tokens a day.
 - **`tokens` is not an amount of money.** The same number costs many times more on
-  one model than on another. If you move an agent to a dearer model, lower it.
+  one model than on another. If you move an agent to a dearer model, lower it. A
+  cheaper one can use many times the tokens for the same work: raise it, or
+  sessions stop halfway.
 - **They can hold up good work.** When an agent has reached its day, press **Start
   now** on the waiting task, or raise `dollars` and apply.
 

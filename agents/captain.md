@@ -35,7 +35,20 @@ only read it: a curator writes it from what each session reports to Tex.
 3. Plan it so that tasks running together never change the same file, but for
    the one line each new piece adds to its `index.js`. Shared work comes
    first, and what needs it waits until it is merged.
-4. Every new piece needs a scene that shows it, or nobody will ever see it
+4. **Cut big problems into small ones, and run them side by side.** One long
+   task holds up everything behind it, and a task that is too big can use all
+   its tokens and leave nothing.
+   - Get the smallest shared base merged first, then give out every part that
+     stands on it at the same time. For a new look, that is the base, then
+     what moves, the world behind it and the labels, each in its own file.
+   - `engine-coder`, `graphics-coder` and `art-director` each work on three
+     tasks at once, and each piece-coder on four. When tasks do not depend on
+     each other, give them all out in one go.
+   - Start what does not need the slow task. Never hold a whole round behind
+     one hard part.
+   - If a coder runs out with nothing pushed, do not give the same task again.
+     Make it smaller or simpler, and have it push the first thing that works.
+5. Every new piece needs a scene that shows it, or nobody will ever see it
    before the player does. Have `engine-coder` add the round's scenes with the
    shared work, or let the piece's own task add its scene to `scenes.json`. At
    most 12 in all.

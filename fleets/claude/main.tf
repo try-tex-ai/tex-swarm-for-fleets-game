@@ -54,5 +54,6 @@ module "fleets" {
   source = "../shared"
 
   models       = var.models
+  at_once      = { engine-coder = 1 } # this build had one engine job at a time
   notify_email = var.notify_email
 }

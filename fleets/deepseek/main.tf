@@ -52,7 +52,15 @@ module "fleets" {
   look   = null # its BRIEF.md names the look its graphics round starts from
   # The cheap models take several times the tokens Claude does. No agent should
   # run out in the middle of a job: what stops them is money.
-  least_tokens_per_session = 1000000000
-  github_app               = { client_id = "Iv23liqUlB8KQmCzK5d7", installation_id = "196252796" } # Tex Fleets
-  notify_email             = var.notify_email
+  least_tokens_per_session = 100000000
+  # The ones with the longest work get ten times that.
+  tokens_per_session = {
+    captain        = 1000000000
+    engine-coder   = 1000000000
+    graphics-coder = 1000000000
+    art-director   = 1000000000
+    reviewer       = 1000000000
+  }
+  github_app   = { client_id = "Iv23liqUlB8KQmCzK5d7", installation_id = "196252796" } # Tex Fleets
+  notify_email = var.notify_email
 }

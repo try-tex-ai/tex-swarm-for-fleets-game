@@ -5,7 +5,8 @@ locals {
 
   # The agents. swarm/variables.tf says what each setting does. To change a
   # model, set `models` in terraform.tfvars instead of editing this. Only the Captain listens to
-  # people, so there is one place to talk.
+  # people, so there is one place to talk. The coders each take several tasks at
+  # once: the Captain cuts the work so that they never share a file.
   agents = {
     captain = {
       file    = "captain.md"
@@ -20,7 +21,7 @@ locals {
       file    = "engine-coder.md"
       model   = "claude-opus-5-6"
       senders = ["agent:captain", "agent:graphics-coder", "agent:piece-coder-1", "agent:piece-coder-2", "agent:art-director", "agent:reviewer"]
-      at_once = 1
+      at_once = 3
       dollars = 8
       tokens  = 10000000
       turns   = 150
@@ -29,7 +30,7 @@ locals {
       file    = "graphics-coder.md"
       model   = "claude-opus-5-6"
       senders = ["agent:captain", "agent:engine-coder", "agent:art-director", "agent:reviewer"]
-      at_once = 2
+      at_once = 3
       dollars = 8
       tokens  = 10000000
       turns   = 150
@@ -57,7 +58,7 @@ locals {
       file       = "art-director.md"
       model      = "claude-opus-5-6"
       senders    = ["agent:captain", "agent:engine-coder", "agent:graphics-coder", "agent:piece-coder-1", "agent:piece-coder-2"]
-      at_once    = 2
+      at_once    = 3
       dollars    = 4
       tokens     = 4000000
       turns      = 60
