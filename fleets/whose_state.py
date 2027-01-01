@@ -4,17 +4,22 @@ import json
 from pathlib import Path
 
 
-def names(state):
+def agents(state):
+    """Each agent the state holds, as Terraform keeps it."""
     held = json.loads(state.read_text() or "{}") if state.exists() else {}
-    return [i["attributes"]["name"] for r in held.get("resources", []) if r["type"] == "tex_agent" for i in r["instances"]]
+    return [i["attributes"] for r in held.get("resources", []) if r["type"] == "tex_agent" for i in r["instances"]]
+
+
+def ids(state):
+    """What Tex calls each agent: its project's id and its name."""
+    return [a["id"] for a in agents(state)]
 
 
 def build(state):
-    """The build whose agents these are, or "" for no agents. A build's name is one
-    word before each agent's, and the first build has none."""
-    first = [n.split("-")[0] for n in names(state)]
-    plain = {"captain", "engine", "ship", "graphics", "art", "reviewer"}
-    return "" if not first else "claude" if plain & {*first} else first[0]
+    """The build whose agents these are, or "" for no agents. A build's project is
+    fleets- and its name. Agents in no project are from before each build had one."""
+    its = {(a.get("project") or "General").removeprefix("fleets-") for a in agents(state)}
+    return " and ".join(sorted(its))
 
 
 if __name__ == "__main__":

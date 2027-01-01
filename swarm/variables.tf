@@ -3,6 +3,11 @@ variable "folder" {
   type        = string
 }
 
+variable "project" {
+  description = "The project in Tex that the agents are in, by name. It is the swarm's alone: make it in Tex first."
+  type        = string
+}
+
 variable "game" {
   description = "What the game is called."
   type        = string
@@ -77,20 +82,9 @@ variable "knowledge_base" {
   })
 }
 
-variable "github_tool" {
-  description = "The name of the tool through which the agents use GitHub."
-  type        = string
-}
-
 variable "notify_email" {
   description = "Members of the Tex org emailed when an agent fails or a limit stops it."
   type        = list(string)
-}
-
-variable "prefix" {
-  description = "Goes before every agent's name, so that two swarms can share an org, such as \"deepseek-\". Changing it later deletes the agents and makes new ones."
-  type        = string
-  default     = ""
 }
 
 variable "knowledge" {

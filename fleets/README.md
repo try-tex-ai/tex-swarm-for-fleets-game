@@ -41,19 +41,24 @@ date in Tex, and an apply leaves its pages alone.
 Each folder beside it is one build of the game by that swarm, and says only what
 differs. `claude/` is the first build. `deepseek/` is the second.
 
+Each build is alone in a project in Tex, with its own repository, knowledge base and
+Captain. So every build's agents have the same names, and none can give work to
+another build's.
+
 | Setting | What it does |
 |---|---|
-| `build` | goes before every agent's name, and after `fleets-` in the names of the knowledge base, the tool and the repository. The first build's agents, knowledge base (`fleets`) and tool (`fleets-github`) go without it; its repository is `fleets-claude` |
+| `build` | goes after `fleets-` in the name of the build's project in Tex and of its repository, such as `fleets-deepseek`. Its knowledge base has that name too, but the first build's, which is `fleets` |
 | `models` | what the agents run on |
 | `look` | the look picked for round 4. Until then it is `null`, and the instructions leave round 4 out |
-| `github_app` | the app its own GitHub tool acts as |
 | `most_dollars_a_day` | the most any one agent may spend in a day |
 | `least_tokens_per_session` | raises every agent's limit on tokens to this, so that money stops a build and tokens do not |
 | `tokens_per_session` | the same limit for one agent, by name |
 | `at_once` | how many tasks one agent works on at the same time. `engine-coder` does three, and did one in the first build |
 
 Its `knowledge/` holds blank first pages. For another build, copy `deepseek/`,
-name the folder after the build, and change `build` and `models`.
+name the folder after the build, and change `build` and `models`. Before
+the first apply, in Tex, give the org its repository in Settings, GitHub, with **Read and
+write**, untick it in the project General, and make the build's project.
 
 ## Applying it
 
@@ -76,7 +81,8 @@ Read the plan before any apply: a change that is not in these files was made in
 Tex by hand, and an apply would undo it. A change to `shared/` changes every build
 at its next apply.
 
-**One build's folder with another's state** would delete that build's agents, as
-their names differ. `go` refuses it, and so does Terraform itself, for a destroy
-too. An agent, tool or knowledge base that exists is never taken over: Terraform
-refuses to make one whose name is taken.
+**One build's folder with another's state** would delete that build's agents. `go`
+refuses it, and so does Terraform itself, for a destroy too. It refuses a state from
+before each build had a project as well, whose agents are in General. Nothing that
+exists is taken over: Terraform refuses to make an agent whose name is taken in its
+project, or a knowledge base whose name is taken in the org.

@@ -6,17 +6,13 @@ terraform {
   required_providers {
     tex = {
       source  = "try-tex-ai/tex"
-      version = "~> 0.9"
+      version = "~> 0.10"
     }
   }
 }
 
 locals {
   knowledge = coalesce(var.knowledge, "${var.folder}/knowledge")
-
-  # An agent's name where the words mean the agent: in code, in a heading, or
-  # signing a commit.
-  names = "/(`|# |Agent: )(${join("|", keys(var.agents))})(`|\n)/"
 }
 
 # What the agents have learned, across rounds. Every agent reads it, and only
@@ -24,7 +20,7 @@ locals {
 resource "tex_knowledge_base" "game" {
   name        = var.knowledge_base.name
   description = var.knowledge_base.description
-  guidance    = replace(templatefile("${var.folder}/knowledge-base-guidance.md", var.words), local.names, "$${1}${var.prefix}$${2}$${3}")
+  guidance    = templatefile("${var.folder}/knowledge-base-guidance.md", var.words)
 
   curator {
     model          = lookup(var.models, "curator", "claude-haiku-5-5")
@@ -36,39 +32,47 @@ resource "tex_knowledge_base" "game" {
   seed = { for f in fileset(local.knowledge, "**/*.md") : f => file("${local.knowledge}/${f}") }
 }
 
-# An agent reads only what its project has. General is the project of an
-# agent that names none.
+# An agent uses only what its project has: the knowledge base, git and gh, and
+# the one repository. An admin says who may use the tool:
+# docs/setup.md, step 3.
 resource "tex_project_knowledge_base" "game" {
-  project        = "general"
+  project        = var.project
   knowledge_base = tex_knowledge_base.game.name
+}
 
-  lifecycle {
-    create_before_destroy = true
-  }
+resource "tex_project_tool" "github" {
+  project = var.project
+  tool    = "github"
+}
+
+resource "tex_project_repositories" "game" {
+  project = var.project
+  write   = [var.repo]
+
+  # Tex gives a project with a repository the tool too, when it has none yet.
+  depends_on = [tex_project_tool.github]
 }
 
 resource "tex_agent" "swarm" {
   for_each = var.agents
 
-  name           = "${var.prefix}${each.key}"
+  name           = each.key
+  project        = var.project
   model          = lookup(var.models, each.key, lookup(var.models, "all", each.value.model))
   knowledge_base = tex_project_knowledge_base.game.knowledge_base
 
-  # The instructions name the other agents, so those names take the prefix too.
-  instructions = join("", [replace(
-    templatefile("${var.folder}/agents/${each.value.file}", merge(var.words, {
-      agent = "${var.prefix}${each.key}"
-      game  = var.game
-      repo  = var.repo
-      url   = var.url
-    })),
-    local.names, "$${1}${var.prefix}$${2}$${3}"
-  ), var.also])
+  instructions = join("", [templatefile("${var.folder}/agents/${each.value.file}", merge(var.words, {
+    agent = each.key
+    game  = var.game
+    repo  = var.repo
+    url   = var.url
+  })), var.also])
 
-  allowed_message_senders = [for s in each.value.senders : replace(s, "/^agent:/", "agent:${var.prefix}")]
+  # Of this project's agents, whatever another project's are called.
+  allowed_message_senders = each.value.senders
 
   tools {
-    mcp = [{ server = var.github_tool }]
+    mcp = [{ server = tex_project_tool.github.tool }]
   }
 
   dynamic "sandbox" {
@@ -100,6 +104,8 @@ resource "tex_agent" "swarm" {
       }
     }
   }
+
+  depends_on = [tex_project_repositories.game]
 }
 
 resource "tex_tool_policy" "gives_no_work" {
@@ -107,6 +113,6 @@ resource "tex_tool_policy" "gives_no_work" {
 
   tool     = "tex"
   function = "add_tasks"
-  agent    = tex_agent.swarm[each.key].name
+  agent    = tex_agent.swarm[each.key].id
   policy   = "never"
 }

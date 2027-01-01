@@ -1,6 +1,6 @@
 # Setting it up
 
-About an hour, most of it on GitHub. Nothing is spent before step 7.
+Under an hour, most of it on GitHub. Nothing is spent before step 6.
 
 ## 1. A Tex org and its credit
 
@@ -61,37 +61,28 @@ From here on, `main` takes only pull requests whose checks passed, from you
 too. That is how you change `BRIEF.md` or the checks later. Do not press
 **Approve and run** on a stranger's pull request before you have read it.
 
-## 3. The agents' GitHub App
+## 3. GitHub, and a project, in Tex
 
-The agents act as an app you own, never as you. In your organization's
-**Settings, Developer settings, GitHub Apps** (or your own account's), press
-**New GitHub App**:
+The agents act on GitHub as Tex's app, never as you. There is no key to make or
+paste. In Tex, as an admin of your org:
 
-| Field | Value |
-|---|---|
-| GitHub App name | your choice, such as `Acme Game Swarm`. It shows on every pull request |
-| Homepage URL | the repository's address |
-| Webhook, Active | off |
-| Where can this GitHub App be installed? | Only on this account |
+1. In **Settings, GitHub**, press the button that connects GitHub to your org
+   and sign in as an owner of the account that has the game. Install the app
+   there on **Only select repositories**: the game's alone.
+2. Back in Tex, tick the game's repository, pick **Read and write**, and save.
+   Is it missing? Press **Refresh the list**.
+3. Press **New project** and name it, such as `my-game`. The swarm is to be alone in
+   it. Choose who has it: they can write to the Captain and change the agents, so
+   only people you would let merge and release.
+4. Tex gives a repository ticked in Settings to the project General too. In
+   **General, Settings, GitHub repositories**, untick the game and press **Save
+   repositories**, so that no agent outside the swarm reaches it.
+5. Open **Tools**, then `github`. Under **Who may use github**, press **Change who
+   may use it** and tick a role that your project has, such as `member`.
 
-Repository permissions, and nothing else:
-
-| Permission | Access | For |
-|---|---|---|
-| Contents | Read and write | branches, merges, tags, moving `live` |
-| Pull requests | Read and write | opening, commenting on and merging them |
-| Actions | Read-only | finding and watching a run |
-| Checks | Read-only | why a check failed |
-| Commit statuses | Read-only | the same |
-| Metadata | Read-only | GitHub requires it |
-
-**Leave Workflows and Administration at No access.** The first keeps the
-agents from changing the checks, and the second from changing the rules.
-
-Create it, and note the **Client ID**. Under **Private keys**, press
-**Generate a private key**, and a `.pem` file downloads. Then **Install App**,
-your account, **Only select repositories**, the game's repository alone. The
-page you land on ends in `/installations/<id>`: note that number too.
+The app reads and writes code, pull requests and issues, and reads how the checks
+went. It has no access to workflows or administration, so no agent can change the
+checks or the rules.
 
 ## 4. The models
 
@@ -147,11 +138,10 @@ terraform init
 terraform plan
 ```
 
-The plan should read `13 to add`: the GitHub tool, the knowledge base, what
-lets the agents use each, seven agents and two policies. Tex refuses an agent,
-tool or knowledge base whose name your org already uses. The plan also warns
-that the project General does not have the knowledge base yet: the same apply
-gives it. Then:
+The plan should read `13 to add`: the knowledge base, what gives your project it,
+the GitHub tool and the repository, seven agents and two policies. Tex refuses a
+knowledge base whose name your org already uses. The plan also warns that the
+project lacks things the agents use: the same apply gives them. Then:
 
 ```sh
 terraform apply
@@ -161,14 +151,10 @@ Nothing runs yet. Keep `terraform.tfstate`: it is what lets a later apply
 change or remove these agents. After you pull a newer copy of this repository,
 run `terraform init` again before the next apply.
 
-## 6. The App's key
+An agent stays in the project it was made in. So a swarm made before this repository
+had the setting `project`, whose agents are in General, stays on the copy that made it.
 
-In Tex, open **Tools, game-github**. Paste the whole `.pem` file under
-**Private key** and save. Then delete the download: a lost key is replaced by
-generating another. Tex keeps the key in your org's vault, and no agent's
-sandbox ever holds it.
-
-## 7. A test
+## 6. A test
 
 This uses a little credit, and shows whether GitHub is set up right. Open
 `captain` in Tex and send:
@@ -184,9 +170,9 @@ This uses a little credit, and shows whether GitHub is set up right. Open
 GitHub refusing the last step is the right answer. If the agent refused it
 instead, the test says nothing: ask again. There are no pictures yet,
 and that is right too. On GitHub, the pull request and its merge should show
-your app's name with `[bot]` after it.
+`tex-agents[bot]`.
 
-## 8. Round 1
+## 7. Round 1
 
 Start a new session with `captain`:
 
@@ -219,11 +205,11 @@ Each agent's page lists what waits and why.
 **Stopping one session can wake another,** because the agent that gave the work
 is told how it ended. So, in this order:
 
-1. On GitHub, suspend the app's installation, so nothing more is merged or
-   released.
+1. In your project's **Settings, GitHub repositories**, untick the game and save,
+   so nothing more is merged or released.
 2. In Tex, on every agent's page, **Pause the queue**, so no new task starts.
 3. Stop each session that is running.
 4. Look again a minute later, and stop whatever woke.
 
-`terraform destroy` removes the agents, the tool and the knowledge base with
-all it learned. The repository, the app and the game stay.
+`terraform destroy` removes the agents and the knowledge base with all it
+learned. The project, the repository and the game stay.

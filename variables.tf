@@ -7,6 +7,11 @@ variable "repo" {
   }
 }
 
+variable "project" {
+  description = "The project you made in Tex for the swarm (docs/setup.md, step 3), by name. The agents are in it, and it has the repository and no other."
+  type        = string
+}
+
 variable "game" {
   description = "What the game is called, as the agents' instructions name it."
   type        = string
@@ -16,32 +21,6 @@ variable "url" {
   description = "Where the released game is played. Unset, it is the repository's GitHub Pages address."
   type        = string
   default     = null
-}
-
-variable "github_app" {
-  description = "Your GitHub App (docs/setup.md, step 3): its Client ID, and the id of its installation, which ends the address of the installation's page."
-  type = object({
-    client_id       = string
-    installation_id = number
-  })
-}
-
-variable "tool_role" {
-  description = "The role that may put the GitHub tool in agents. member is everyone in your org. Another role must have the project General first, or the agents cannot use the tool (docs/safety.md)."
-  type        = string
-  default     = "member"
-}
-
-variable "commit_author" {
-  description = "The name and email on the agents' commits. Anyone who can see the repository can read them, so do not put a person's here. An address at example.com belongs to no one."
-  type = object({
-    name  = string
-    email = string
-  })
-  default = {
-    name  = "Game swarm"
-    email = "swarm@example.com"
-  }
 }
 
 variable "notify_email" {

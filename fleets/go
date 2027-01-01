@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
-from whose_state import build, names
+from whose_state import build, ids
 
 HERE = Path(__file__).resolve().parent
 KEPT = Path(os.environ.get("FLEETS_STATES", Path.home() / ".config/tex"))
@@ -37,17 +37,19 @@ def terraform(*args, **more):
 
 
 def right_org():
-    """Every build is in the org that has the first build's Captain."""
+    """The org that has this build's project."""
     try:
-        api("GET", "/v1/agents/captain")
+        named = {p["name"] for p in api("GET", "/v1/projects")}
     except urllib.error.HTTPError as e:
-        sys.exit("Refused: this token's org does not have the first build's agents." if e.code == 404 else f"Tex refused the token: {e.code}.")
+        sys.exit(f"Tex refused the token: {e.code}.")
+    if f"fleets-{BUILD}" not in named:
+        sys.exit(f"Refused: this token's org has no project fleets-{BUILD}. Make it in Tex first.")
 
 
 def apply():
     holds = build(STATE)
     if holds not in ("", BUILD):
-        sys.exit(f"Refused: {STATE} is the {holds} build's.")
+        sys.exit(f"Refused: the agents in {STATE} are of {holds}, not of fleets-{BUILD}.")
     STATE.parent.mkdir(parents=True, exist_ok=True)
     if terraform("init", "-reconfigure", "-input=false", f"-backend-config=path={STATE}", stdout=subprocess.DEVNULL).returncode:
         sys.exit(1)
@@ -193,10 +195,11 @@ if __name__ == "__main__":
     does = {("apply", 0): apply, ("watch", 2): watch, ("stop", 0): stop, ("peeked", 0): peeked}.get((does, len(rest)))
     if not does or BUILD == "shared" or not (HERE / BUILD / "main.tf").exists():
         sys.exit(__doc__)
-    STATE = KEPT / ("fleets.tfstate" if BUILD == "claude" else f"fleets-{BUILD}.tfstate")
-    AGENTS = names(STATE)
-    if does != apply and build(STATE) != BUILD:
-        sys.exit(f"{STATE} has no agents of the {BUILD} build. Apply it first.")
+    STATE = KEPT / f"fleets-{BUILD}.tfstate"
+    if does != apply:
+        if build(STATE) != BUILD:
+            sys.exit(f"{STATE} has no agents of the {BUILD} build. Apply it first.")
+        AGENTS = ids(STATE)
     TOKEN = sys.stdin.readline().strip() if not sys.stdin.isatty() else getpass.getpass("The fleets org's API token: ").strip()
     right_org()
     does(*rest)

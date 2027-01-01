@@ -80,56 +80,16 @@ locals {
   }
 }
 
-# git and gh, acting as your GitHub App. Tex keeps the App's private key in
-# your org's vault and adds a token, good for an hour and for this one
-# repository, to the agents' requests outside their sandboxes. You paste the
-# key on the tool's page in Tex (docs/setup.md, step 6), so Terraform never
-# holds it.
-resource "tex_tool" "github" {
-  name = "game-github"
-
-  cli {
-    hosts = [
-      { host = "api.github.com" },
-      { host = "github.com", auth = "basic", user = "x-access-token" },
-    ]
-    allow = ["*.githubusercontent.com"]
-    env = {
-      # gh will not run without a token. This one is a stand-in.
-      GH_TOKEN            = "tex-proxy-injected"
-      GIT_AUTHOR_NAME     = var.commit_author.name
-      GIT_AUTHOR_EMAIL    = var.commit_author.email
-      GIT_COMMITTER_NAME  = var.commit_author.name
-      GIT_COMMITTER_EMAIL = var.commit_author.email
-    }
-  }
-
-  credential {
-    kind      = "github-app"
-    client_id = var.github_app.client_id
-    token_url = "https://api.github.com/app/installations/${var.github_app.installation_id}/access_tokens"
-    scopes    = [local.repo_name]
-  }
-}
-
-# General starts with every tool; where an admin has listed its tools instead,
-# add this one to the list. An agent there uses only the tools that a role with
-# General has.
-resource "tex_role_tool" "github" {
-  role = var.tool_role
-  tool = tex_tool.github.name
-}
-
 module "swarm" {
   source = "./swarm"
 
   folder       = path.module
+  project      = var.project
   game         = var.game
   repo         = var.repo
   url          = local.url
   agents       = local.agents
   models       = var.models
-  github_tool  = tex_role_tool.github.tool
   notify_email = var.notify_email
 
   knowledge_base = {

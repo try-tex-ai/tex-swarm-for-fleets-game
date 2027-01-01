@@ -68,24 +68,23 @@ fix goes back to the session that asked for it, and no agent sits and waits.
 
 You need a Tex org with credit, a GitHub account, and
 [Terraform](https://developer.hashicorp.com/terraform/install) 1.11 or later.
-[docs/setup.md](docs/setup.md) goes through it, in about an hour:
+[docs/setup.md](docs/setup.md) goes through it, in under an hour:
 
 1. A Tex org of its own, with auto refill off and the credit you are willing
    to spend.
 2. A repository for your game, started from [`game-repo/`](game-repo), with
    your game written into its `BRIEF.md`.
-3. A GitHub App for the agents to act as.
+3. GitHub connected in Tex, and a project of the swarm's own.
 4. The models, if you want others than the defaults.
 5. `terraform apply`. Nothing runs until you write to `captain`.
-6. The App's key, pasted into Tex.
-7. A test, then "Build round 1 of BRIEF.md."
+6. A test, then "Build round 1 of BRIEF.md."
 
 ## What is here
 
 ```text
 main.tf                      your swarm: the agents, their models and limits, who may message
-                             whom, and the GitHub tool
-variables.tf                 your repository, your GitHub App, the models, whom to email
+                             whom
+variables.tf                 your repository, your project, the models, whom to email
 agents/                      each agent's instructions
 knowledge-base-guidance.md   what the curator keeps
 knowledge/                   the knowledge base's first pages, with what Fleets taught us

@@ -5,7 +5,7 @@ terraform {
   required_providers {
     tex = {
       source  = "try-tex-ai/tex"
-      version = "~> 0.9"
+      version = "~> 0.10"
     }
     external = {
       source  = "hashicorp/external"
@@ -61,6 +61,5 @@ module "fleets" {
     art-director   = 1000000000
     reviewer       = 1000000000
   }
-  github_app   = { client_id = "Iv23liqUlB8KQmCzK5d7", installation_id = "196252796" } # Tex Fleets
   notify_email = var.notify_email
 }

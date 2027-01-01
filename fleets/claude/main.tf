@@ -5,7 +5,7 @@ terraform {
   required_providers {
     tex = {
       source  = "try-tex-ai/tex"
-      version = "~> 0.9"
+      version = "~> 0.10"
     }
     external = {
       source  = "hashicorp/external"
@@ -53,6 +53,7 @@ variable "models" {
 module "fleets" {
   source = "../shared"
 
+  build        = local.build
   models       = var.models
   at_once      = { engine-coder = 1 } # this build had one engine job at a time
   notify_email = var.notify_email
