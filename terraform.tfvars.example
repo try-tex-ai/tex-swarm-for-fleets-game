@@ -11,6 +11,9 @@ github_app = {
 # Members of your Tex org emailed when an agent fails or a limit stops it.
 notify_email = ["you@example.com"]
 
+# Who may put the GitHub tool in agents, if not everyone: a role that has the project General.
+# tool_role = "game-makers"
+
 # The name and email on the agents' commits, which are as public as the repository.
 # commit_author = { name = "Game swarm", email = "swarm@example.com" }
 

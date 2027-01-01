@@ -55,6 +55,18 @@ asked it to look. It is not a security review.
 - **Only members of your Tex org can write to `captain`,** and no one but an
   admin to the others. `senders` in `main.tf` says who may
   give work to whom, and Tex refuses the rest.
+- **Everyone in your org can put the GitHub tool to work.** The agents are in
+  the project General, which everyone has unless an admin changed that. Whoever
+  has it can change the Captain's instructions. The apply also gives the tool to
+  `member`, which is everyone, and whoever has a tool can put it in agents of
+  their own. Either way they can push, merge and release. So invite only people
+  you would let do that. `tool_role` in `terraform.tfvars` gives the tool to
+  another role instead, one that has General: without it, the agents cannot use
+  the tool. Then only that role and admins can put it in more agents, or
+  whoever has General too where an admin has listed General's tools by name.
+  Whoever has General can still change the Captain. If you applied a copy
+  without `tool_role`, everyone may have the tool already: in Settings, Roles,
+  under **What roles may use**, take it from member.
 - **The reviewer and the art director can give no one work.** Tex refuses the
   call.
 - **The network.** The sandboxes reach Tex, `github.com`, `api.github.com` and

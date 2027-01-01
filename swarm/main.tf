@@ -6,7 +6,7 @@ terraform {
   required_providers {
     tex = {
       source  = "try-tex-ai/tex"
-      version = "~> 0.7.0"
+      version = "~> 0.9"
     }
   }
 }
@@ -36,12 +36,23 @@ resource "tex_knowledge_base" "game" {
   seed = { for f in fileset(local.knowledge, "**/*.md") : f => file("${local.knowledge}/${f}") }
 }
 
+# An agent reads only what its project has. General is the project of an
+# agent that names none.
+resource "tex_project_knowledge_base" "game" {
+  project        = "general"
+  knowledge_base = tex_knowledge_base.game.name
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
 resource "tex_agent" "swarm" {
   for_each = var.agents
 
   name           = "${var.prefix}${each.key}"
   model          = lookup(var.models, each.key, lookup(var.models, "all", each.value.model))
-  knowledge_base = tex_knowledge_base.game.name
+  knowledge_base = tex_project_knowledge_base.game.knowledge_base
 
   # The instructions name the other agents, so those names take the prefix too.
   instructions = join("", [replace(

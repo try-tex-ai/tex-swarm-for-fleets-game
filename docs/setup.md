@@ -147,16 +147,19 @@ terraform init
 terraform plan
 ```
 
-The plan should read `11 to add`: the GitHub tool, the knowledge base, seven
-agents and two policies. Tex refuses an agent, tool or knowledge base whose
-name your org already uses. Then:
+The plan should read `13 to add`: the GitHub tool, the knowledge base, what
+lets the agents use each, seven agents and two policies. Tex refuses an agent,
+tool or knowledge base whose name your org already uses. The plan also warns
+that the project General does not have the knowledge base yet: the same apply
+gives it. Then:
 
 ```sh
 terraform apply
 ```
 
 Nothing runs yet. Keep `terraform.tfstate`: it is what lets a later apply
-change or remove these agents.
+change or remove these agents. After you pull a newer copy of this repository,
+run `terraform init` again before the next apply.
 
 ## 6. The App's key
 

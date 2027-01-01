@@ -112,6 +112,14 @@ resource "tex_tool" "github" {
   }
 }
 
+# General starts with every tool; where an admin has listed its tools instead,
+# add this one to the list. An agent there uses only the tools that a role with
+# General has.
+resource "tex_role_tool" "github" {
+  role = var.tool_role
+  tool = tex_tool.github.name
+}
+
 module "swarm" {
   source = "./swarm"
 
@@ -121,7 +129,7 @@ module "swarm" {
   url          = local.url
   agents       = local.agents
   models       = var.models
-  github_tool  = tex_tool.github.name
+  github_tool  = tex_role_tool.github.tool
   notify_email = var.notify_email
 
   knowledge_base = {

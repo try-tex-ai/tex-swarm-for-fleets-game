@@ -7,7 +7,7 @@ terraform {
   required_providers {
     tex = {
       source  = "try-tex-ai/tex"
-      version = "~> 0.7.0"
+      version = "~> 0.9"
     }
   }
 }
@@ -232,6 +232,15 @@ resource "tex_tool" "github" {
   }
 }
 
+# General starts with every tool; where an admin has listed its tools instead,
+# add this one to the list. An agent there uses only the tools that a role with
+# General has: everyone is member.
+resource "tex_role_tool" "github" {
+  count = var.github_app == null ? 0 : 1
+  role  = "member"
+  tool  = tex_tool.github[0].name
+}
+
 module "swarm" {
   source = "../../swarm"
 
@@ -249,7 +258,7 @@ module "swarm" {
   models       = var.models
   words        = { look = var.look, build = var.build }
   notify_email = var.notify_email
-  github_tool  = var.github_app == null ? "fleets-github" : tex_tool.github[0].name
+  github_tool  = var.github_app == null ? "fleets-github" : tex_role_tool.github[0].tool
 
   also = var.build == "claude" ? "" : <<-EOT
 

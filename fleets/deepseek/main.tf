@@ -5,7 +5,7 @@ terraform {
   required_providers {
     tex = {
       source  = "try-tex-ai/tex"
-      version = "~> 0.7.0"
+      version = "~> 0.9"
     }
     external = {
       source  = "hashicorp/external"

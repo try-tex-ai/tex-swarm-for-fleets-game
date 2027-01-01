@@ -26,6 +26,12 @@ variable "github_app" {
   })
 }
 
+variable "tool_role" {
+  description = "The role that may put the GitHub tool in agents. member is everyone in your org. Another role must have the project General first, or the agents cannot use the tool (docs/safety.md)."
+  type        = string
+  default     = "member"
+}
+
 variable "commit_author" {
   description = "The name and email on the agents' commits. Anyone who can see the repository can read them, so do not put a person's here. An address at example.com belongs to no one."
   type = object({
