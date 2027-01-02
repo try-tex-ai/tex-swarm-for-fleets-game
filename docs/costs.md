@@ -19,7 +19,7 @@ the models you choose, then on how much you ask for.
   `BRIEF.md` saves rounds.
 
 You pay for the models and for the minutes the agents run.
-[Tex's pricing](https://trytex.ai/#pricing) has the rates on Tex's keys, and **Stats**
+[Tex's pricing](https://trytex.ai/#pricing) has the rates on Tex credit, and **Stats**
 in Tex shows what each agent has spent.
 
 ## How to cap it

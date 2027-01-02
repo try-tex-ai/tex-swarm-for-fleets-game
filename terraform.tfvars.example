@@ -13,10 +13,10 @@ notify_email = ["you@example.com"]
 #   all               every agent below that you do not name
 #   an agent's name   captain, engine-coder, graphics-coder, piece-coder-1,
 #                     piece-coder-2, art-director, reviewer
-#   curator           writes the knowledge base. A Claude or GPT model only, and
-#                     `all` does not change it
+#   curator           writes the knowledge base. Any model; `all` does not
+#                     change it
 # models = {
-#   all           = "openrouter/z-ai/glm-5.4"   # through OpenRouter, on your own key
+#   all           = "openrouter/z-ai/glm-5.4"   # through OpenRouter
 #   captain       = "claude-opus-5-6"           # Claude
 #   piece-coder-1 = "gpt-6-luna"                # OpenAI
 # }

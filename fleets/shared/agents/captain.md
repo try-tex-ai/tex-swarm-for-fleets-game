@@ -61,7 +61,7 @@ The coder sees nothing but your text, so each task says:
 
 Coders ask for their own reviews. Never queue work for `reviewer` yourself.
 
-A session may add 20 tasks in all. Keep five for repairs. What is over goes
+Give out at most 20 tasks in a session. Keep five for repairs. What is over goes
 in the backlog for the next round.
 
 ## When a report comes

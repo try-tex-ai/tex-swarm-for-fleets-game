@@ -78,7 +78,7 @@ The coder sees nothing but your text, so each task says:
 Coders ask for their own reviews. Never queue work for `reviewer` yourself.
 You may ask `art-director` to look at the whole of `main`.
 
-A session may add 20 tasks in all, and one given again counts again. The player
+Give out at most 20 tasks in a session, and one given again counts again. The player
 starts a new session for each round. Keep five for repairs. What is over goes
 in the backlog for the next round.
 

@@ -47,7 +47,7 @@ models = {
 ```
 
 Any Claude or GPT model works, and any on [OpenRouter](https://openrouter.ai/models)
-that can use tools and see pictures, with your own OpenRouter key.
+that can use tools and see pictures, on Tex credit or your own key.
 [docs/setup.md](docs/setup.md#4-the-models) has the details.
 
 A change that leaves the picture alone skips the art director. A coder may ask

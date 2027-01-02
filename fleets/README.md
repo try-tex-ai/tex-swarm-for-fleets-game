@@ -57,7 +57,7 @@ another build's.
 
 Its `knowledge/` holds blank first pages. For another build, copy `deepseek/`,
 name the folder after the build, and change `build` and `models`. Before
-the first apply, in Tex, give the org its repository in Settings, GitHub, with **Read and
+the first apply, in Tex, give the org its repository in Org settings, GitHub, with **Read and
 write**, untick it in the project General, and make the build's project.
 
 ## Applying it

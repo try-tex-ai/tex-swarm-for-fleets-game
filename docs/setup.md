@@ -7,16 +7,16 @@ Under an hour, most of it on GitHub. Nothing is spent before step 6.
 1. Sign up at [app.trytex.ai](https://app.trytex.ai/?signup) and make an org.
    Use one that runs nothing else: the org's credit is the swarm's only hard
    limit, and at zero every agent in the org stops.
-2. In **Settings, Billing**, check that auto refill is off, and top up what
+2. In **Org settings, Billing**, check that auto refill is off, and top up what
    you are willing to lose. Start small: you can add more at any time, and the
    swarm goes on from where it stopped. [costs.md](costs.md) says what drives
    the cost.
 
-The free plan runs 5 sessions at once and the Squadron plan 10. The swarm can ask
+With no plan, Tex runs 5 agents at once, and on Squadron 10. The swarm can ask
 for 15, and what is over waits its turn.
 
-Leave **Settings, Model keys** empty and Claude and GPT models run on Tex's
-keys, paid from that credit. With a key of your own, that provider bills you, and
+Leave **Org settings, Model keys** empty and every model is paid
+with that credit. With a key of your own, that provider bills you, and
 **the org's credit no longer caps what you spend on its models**. Set a limit
 with the provider first.
 
@@ -66,7 +66,7 @@ too. That is how you change `BRIEF.md` or the checks later. Do not press
 The agents act on GitHub as Tex's app, never as you. There is no key to make or
 paste. In Tex, as an admin of your org:
 
-1. In **Settings, GitHub**, press the button that connects GitHub to your org
+1. In **Org settings, GitHub**, press the button that connects GitHub to your org
    and sign in as an owner of the account that has the game. Install the app
    there on **Only select repositories**: the game's alone.
 2. Back in Tex, tick the game's repository, pick **Read and write**, and save.
@@ -103,25 +103,26 @@ models = {
 }
 ```
 
-| Models | Written as | Whose key |
+| Models | Written as | How you pay |
 |---|---|---|
-| Claude | `claude-opus-5-6` | Tex's, or your Anthropic key |
-| GPT | `gpt-6-luna` | Tex's, or your OpenAI key |
-| Any on [OpenRouter](https://openrouter.ai/models) | `openrouter/<maker>/<model>` | your own OpenRouter key |
+| Claude | `claude-opus-5-6` | Tex credit, or your Anthropic key |
+| GPT | `gpt-6-luna` | Tex credit, or your OpenAI key |
+| Any on [OpenRouter](https://openrouter.ai/models) | `openrouter/<maker>/<model>` | Tex credit, or your own OpenRouter key |
 
-- **OpenRouter needs your own key.** Make one at OpenRouter with a credit limit on it,
-  and save it in Tex under **Settings, Model keys** before you apply.
+- **OpenRouter's models run on Tex credit or your own key.** For your own, make one at
+  OpenRouter with a credit limit on it, and save it in Tex under **Org settings, Model keys** before you apply.
 - **Pick a model that uses tools and takes pictures as input.** Every
   agent uses tools and looks at pictures of the game. OpenRouter's page for a
   model says what it takes.
 - **Some models may keep your data.** Tex refuses those until an admin allows them, on
   the same page.
-- **The curator stays on its own model.** `all` does not change it, and it takes
-  only a Claude or GPT model: `curator = "gpt-6-luna"`. So a swarm on OpenRouter
-  still uses a little of Tex's credit for it, and for the minutes agents run.
+- **The curator stays on its own model.** `all` does not change it. Name it
+  to change it: `curator = "gpt-6-luna"`.
+- **Minutes are always on Tex credit.** With your own key, the minutes agents run still
+  use a little of it.
 
-Tex runs Claude on Claude Code and every other model on Codex. The instructions work on
-both.
+Tex runs Claude on Claude Code, GPT on Codex and every other model on Pi. The
+instructions were written for Claude Code and Codex.
 
 **To switch later,** change `models` and `terraform apply`. Do it between rounds: a session
 that began on Claude cannot go on with another maker's model, or the other way
@@ -129,7 +130,7 @@ round.
 
 ## 5. The agents
 
-In Tex, open **Settings, API tokens** and make a token. Then, in this folder:
+In Tex, open **Org settings, API tokens** and make a token. Then, in this folder:
 
 ```sh
 cp terraform.tfvars.example terraform.tfvars   # and fill it in
@@ -182,8 +183,8 @@ It answers with a plan, then works. When it is done it tells you what to try
 and where. Play it, then start another new session with `captain` and say what
 you think. That is the next round.
 
-**Use a new session for each round.** One session can give out 20 tasks in its
-life, and more turns or tokens do not add to that. Nothing is lost: the Captain
+**Use a new session for each round.** The Captain gives out at most 20 tasks
+in a session, and more turns or tokens do not add to that. Nothing is lost: the Captain
 reads its notes in `swarm/` and the knowledge base first.
 
 **World** in Tex shows the agents at work, and **Stats** what each has cost.
@@ -196,7 +197,7 @@ Each agent's page lists what waits and why.
 |---|---|
 | A task waits on the agent's day | It has reached its `dollars` in `main.tf`. Press **Start now**, raise it and apply, or wait |
 | A session needs you: it ran out of steps or tokens | A coder's is reported to the Captain, which gives the work out again. The Captain's own is yours: give it more in its session |
-| The Captain says it can add no more tasks | It has used its 20. Start a new session: "Round 2 stopped partway. See what is merged and open on GitHub, and finish it." |
+| The Captain says it can add no more tasks | It has given out its 20. Start a new session: "Round 2 stopped partway. See what is merged and open on GitHub, and finish it." |
 | Everything stopped | The org's credit is gone. Add some, then write to `captain`: "Go on." |
 | A change was sent back three times | The coder stops, and the Captain rewrites the task, moves it or drops it |
 

@@ -38,7 +38,7 @@ variable "agents" {
     past it, until its own tokens run out.
     tokens: what one session may use. Cached tokens count too.
     turns: both how many steps one turn takes on Claude Code and how many
-    messages a session takes. Codex, which runs every model but Claude, has no
+    messages a session takes. Codex, which runs GPT models, has no
     limit on steps.
     egress: hosts its sandbox may reach besides GitHub.
     gives_work: false for one that only judges. The coders hear from it, so it
@@ -66,10 +66,6 @@ variable "models" {
   validation {
     condition     = length(setsubtract(keys(var.models), concat(["all", "curator"], keys(var.agents)))) == 0
     error_message = "models takes all, curator and the agents' names: ${join(", ", keys(var.agents))}."
-  }
-  validation {
-    condition     = !startswith(lower(lookup(var.models, "curator", "")), "openrouter/")
-    error_message = "The curator runs on Anthropic's or OpenAI's models only, such as claude-haiku-5-5 or gpt-6-luna, not through OpenRouter."
   }
 }
 
